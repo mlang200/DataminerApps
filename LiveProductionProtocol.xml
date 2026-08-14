@@ -1,0 +1,2747 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<!--
+
+****************************************************************************
+*  Copyright (c) 2025,  Skyline Communications NV  All Rights Reserved.    *
+****************************************************************************
+
+By using this driver, you expressly agree with the usage terms and
+conditions set out below.
+This driver and all related materials are protected by copyrights and
+other intellectual property rights that exclusively belong
+to Skyline Communications.
+
+A user license granted for this driver is strictly for personal use only.
+This driver may not be used in any way by anyone without the prior
+written consent of Skyline Communications. Any sublicensing of this
+driver is forbidden.
+
+Any modifications to this driver by the user are only allowed for
+personal use and within the intended purpose of the driver,
+and will remain the sole responsibility of the user.
+Skyline Communications will not be responsible for any damages or
+malfunctions whatsoever of the driver resulting from a modification
+or adaptation by the user.
+
+The content of this driver is confidential information.
+The user hereby agrees to keep this confidential information strictly
+secret and confidential and not to disclose or reveal it, in whole
+or in part, directly or indirectly to any person, entity, organization
+or administration without the prior written consent of
+Skyline Communications.
+
+Any inquiries can be addressed to:
+
+	Skyline Communications NV
+	Ambachtenstraat 33
+	B-8870 Izegem
+	Belgium
+	Tel.	: +32 51 31 35 69
+	Fax.	: +32 51 31 01 29
+	E-mail	: info@skyline.be
+	Web		: www.skyline.be
+	Contact	: Ben Vandenberghe
+
+
+
+Revision History (auto generated):
+
+DATE          VERSION    AUTHOR                         COMMENTS
+
+10/09/2025    1.0.0.1    DBR, Skyline Communications    NF: Initial version
+19/02/2026    1.0.0.2    MFA, Skyline Communications    NF: Added ProductionID, Source, Processing and Taker fields to the Live Productions table.
+-->
+
+<Protocol xmlns="http://www.skyline.be/protocol">
+	<Name>DYN Live Production Manager</Name>
+	<Description>DYN Live Production Manager DataMiner connector</Description>
+	<Version>1.0.0.2</Version>
+	<IntegrationID>DMS-DRV-9493</IntegrationID>
+	<Provider>Skyline Communications</Provider>
+	<Vendor>DYN</Vendor>
+	<VendorOID>1.3.6.1.4.1.8813.2.1311</VendorOID>
+	<DeviceOID>1</DeviceOID>
+	<SNMP includepages="true">auto</SNMP>
+	<ElementType>HTTP</ElementType>
+	<Type relativeTimers="true" options=";unicode">http</Type>
+	<Display defaultPage="General" pageOrder="General;Clubs;Venues;Live Production" wideColumnPages="" />
+
+	<Compliancies>
+		<CassandraReady>true</CassandraReady>
+		<MinimumRequiredVersion>10.3.0.0 - 12752</MinimumRequiredVersion>
+	</Compliancies>
+	<Relations>
+		<Relation path="1000;2000" />
+		<Relation path="3000;2000" />
+		<Relation path="3000;1000" />
+	</Relations>
+	<Params>
+		<Param id="1">
+			<Name>venuesPollingDummy</Name>
+			<Description>Venues Polling Dummy</Description>
+			<Type>dummy</Type>
+		</Param>
+		<Param id="2">
+			<Name>clubsPollingDummy</Name>
+			<Description>Clubs Polling Dummy</Description>
+			<Type>dummy</Type>
+		</Param>
+		<Param id="3">
+			<Name>clubsPageParam</Name>
+			<Description>Clubs Page Param</Description>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>false</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="4" trending="false">
+			<Name>requestClubsStatusCode</Name>
+			<Description>Request Clubs Status Code</Description>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<Type>string</Type>
+				<LengthType>next param</LengthType>
+			</Interprete>
+			<Display>
+				<RTDisplay>false</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="5" trending="false">
+			<Name>polledClubsData</Name>
+			<Description>Polled Clubs Data</Description>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<Type>string</Type>
+				<LengthType>next param</LengthType>
+			</Interprete>
+			<Display>
+				<RTDisplay>false</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="6">
+			<Name>venuesPageParam</Name>
+			<Description>Venues Page Param</Description>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>false</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="7" trending="false">
+			<Name>requestVenuesStatusCode</Name>
+			<Description>Request Venues Status Code</Description>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<Type>string</Type>
+				<LengthType>next param</LengthType>
+			</Interprete>
+			<Display>
+				<RTDisplay>false</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="8" trending="false">
+			<Name>polledVenuesData</Name>
+			<Description>Polled Venues Data</Description>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<Type>string</Type>
+				<LengthType>next param</LengthType>
+			</Interprete>
+			<Display>
+				<RTDisplay>false</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="9" trending="false" save="true">
+			<Name>httpApiKey</Name>
+			<Description>HTTP API Key</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[The api key for accessing the API.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<Type>string</Type>
+				<LengthType>next param</LengthType>
+			</Interprete>
+			<Alarm>
+				<Monitored>true</Monitored>
+				<Normal>*</Normal>
+			</Alarm>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+				<Positions>
+					<Position>
+						<Page>General</Page>
+						<Column>0</Column>
+						<Row>0</Row>
+					</Position>
+				</Positions>
+			</Display>
+			<Measurement>
+				<Type options="password">string</Type>
+			</Measurement>
+		</Param>
+		<Param id="59" setter="true">
+			<Name>httpApiKey</Name>
+			<Description>HTTP API Key</Description>
+			<Type>write</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<Type>string</Type>
+				<LengthType>next param</LengthType>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+				<Positions>
+					<Position>
+						<Page>General</Page>
+						<Column>0</Column>
+						<Row>0</Row>
+					</Position>
+				</Positions>
+			</Display>
+			<Measurement>
+				<Type options="password">string</Type>
+			</Measurement>
+		</Param>
+		<Param id="10">
+			<Name>liveProductionsPageParam</Name>
+			<Description>Live Productions Page Param</Description>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>false</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="11" trending="false">
+			<Name>requestLiveProductionsStatusCode</Name>
+			<Description>Request Live Productions Status Code</Description>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<Type>string</Type>
+				<LengthType>next param</LengthType>
+			</Interprete>
+			<Display>
+				<RTDisplay>false</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="12" trending="false">
+			<Name>polledLiveProductionsData</Name>
+			<Description>Polled Live Productions Data</Description>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<Type>string</Type>
+				<LengthType>next param</LengthType>
+			</Interprete>
+			<Display>
+				<RTDisplay>false</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="13">
+			<Name>liveProductionsPollingDummy</Name>
+			<Description>Live Productions Polling Dummy</Description>
+			<Type>dummy</Type>
+		</Param>
+		<Param id="14" trending="false" save="true">
+			<Name>liveProductionRetentionAfterMatchStart</Name>
+			<Description>Live Production Retention After Match Start</Description>
+			<Information>
+				<Subtext>Number of days to keep Live productions after their Match Start date.</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>numeric text</RawType>
+				<Type>double</Type>
+				<LengthType>next param</LengthType>
+				<DefaultValue>24</DefaultValue>
+			</Interprete>
+			<Alarm>
+				<Monitored>true</Monitored>
+				<Normal>24</Normal>
+			</Alarm>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+				<Range>
+					<Low>0</Low>
+					<High>1440</High>
+				</Range>
+				<Positions>
+					<Position>
+						<Page>General</Page>
+						<Column>0</Column>
+						<Row>1</Row>
+					</Position>
+				</Positions>
+				<Steps>24</Steps>
+			</Display>
+			<Measurement>
+				<Type options="time:hour">number</Type>
+			</Measurement>
+		</Param>
+		<Param id="64" setter="true">
+			<Name>liveProductionRetentionAfterMatchStart</Name>
+			<Description>Live Production Retention After Match Start</Description>
+			<Type>write</Type>
+			<Interprete>
+				<RawType>numeric text</RawType>
+				<Type>double</Type>
+				<LengthType>next param</LengthType>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+				<Range>
+					<Low>0</Low>
+					<High>1440</High>
+				</Range>
+				<Positions>
+					<Position>
+						<Page>General</Page>
+						<Column>0</Column>
+						<Row>1</Row>
+					</Position>
+				</Positions>
+				<Steps>24</Steps>
+			</Display>
+			<Measurement>
+				<Type options="time:hour">number</Type>
+			</Measurement>
+		</Param>
+		<Param id="15" trending="false" save="true">
+			<Name>liveProductionRetentionBeforeMatchStart</Name>
+			<Description>Live Production Retention Before Match Start</Description>
+			<Information>
+				<Subtext>Number of days to keep Live productions before their Match Start date.</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>numeric text</RawType>
+				<Type>double</Type>
+				<LengthType>next param</LengthType>
+				<DefaultValue>24</DefaultValue>
+			</Interprete>
+			<Alarm>
+				<Monitored>true</Monitored>
+				<Normal>24</Normal>
+			</Alarm>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+				<Range>
+					<Low>0</Low>
+					<High>1440</High>
+				</Range>
+				<Positions>
+					<Position>
+						<Page>General</Page>
+						<Column>0</Column>
+						<Row>2</Row>
+					</Position>
+				</Positions>
+				<Steps>24</Steps>
+			</Display>
+			<Measurement>
+				<Type options="time:hour">number</Type>
+			</Measurement>
+		</Param>
+		<Param id="65" setter="true">
+			<Name>liveProductionRetentionBeforeMatchStart</Name>
+			<Description>Live Production Retention Before Match Start</Description>
+			<Type>write</Type>
+			<Interprete>
+				<RawType>numeric text</RawType>
+				<Type>double</Type>
+				<LengthType>next param</LengthType>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+				<Range>
+					<Low>0</Low>
+					<High>1440</High>
+				</Range>
+				<Positions>
+					<Position>
+						<Page>General</Page>
+						<Column>0</Column>
+						<Row>2</Row>
+					</Position>
+				</Positions>
+				<Steps>24</Steps>
+			</Display>
+			<Measurement>
+				<Type options="time:hour">number</Type>
+			</Measurement>
+		</Param>
+		<Param id="16">
+			<Name>liveProductionsGtParam</Name>
+			<Description>Live Productions Gt Param</Description>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>false</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="17">
+			<Name>liveProductionsLtParam</Name>
+			<Description>Live Productions Lt Param</Description>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>false</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="18">
+			<Name>triggerScriptDummy</Name>
+			<Description>Trigger Script Dummy</Description>
+			<Type>dummy</Type>
+		</Param>
+		<Param id="1000" trending="false">
+			<Name>clubsTable</Name>
+			<Description>Clubs</Description>
+			<Type>array</Type>
+			<ArrayOptions index="0" partial="true:50">
+				<ColumnOption idx="0" pid="1001" type="retrieved" options="" />
+				<ColumnOption idx="1" pid="1002" type="retrieved" options="" />
+				<ColumnOption idx="2" pid="1003" type="retrieved" options="" />
+				<ColumnOption idx="3" pid="1004" type="retrieved" options=";foreignKey=2000" />
+				<ColumnOption idx="4" pid="1005" type="retrieved" options="" />
+				<ColumnOption idx="5" pid="1006" type="retrieved" options="" />
+				<ColumnOption idx="6" pid="1007" type="retrieved" options="" />
+			</ArrayOptions>
+			<Information>
+				<Subtext>
+					<![CDATA[This table contains list of all clubs.]]>
+				</Subtext>
+			</Information>
+			<Interprete>
+				<RawType>numeric text</RawType>
+				<LengthType>next param</LengthType>
+				<Type>double</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+				<Positions>
+					<Position>
+						<Page>Clubs</Page>
+						<Column>0</Column>
+						<Row>0</Row>
+					</Position>
+				</Positions>
+			</Display>
+			<Measurement>
+				<Type options=";tab=columns:1001|0-1002|1-1003|2-1004|3-1006|5-1005|4-1007|6,width:150-150-100-100-100-121-134,sort:STRING-STRING|ASC-STRING-STRING-STRING-STRING-STRING,lines:25,filter:true">table</Type>
+			</Measurement>
+		</Param>
+		<Param id="1001" trending="false">
+			<Name>clubsTableUuid</Name>
+			<Description>UUID (Clubs)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[A unique ID used to identify the club.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="1002" trending="false">
+			<Name>clubsTableName</Name>
+			<Description>Name (Clubs)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[The name of the club.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="1003" trending="false">
+			<Name>clubsTableSportType</Name>
+			<Description>Sport Type (Clubs)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Type of sport the club plays.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="1004" trending="false">
+			<Name>clubsTableVenue</Name>
+			<Description>Venue (Clubs)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Location where the club hosts its games.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="1005" trending="false">
+			<Name>clubsTableStreamIPAddress</Name>
+			<Description>Stream IP Address (Clubs)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[IP used for live production signal.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="1006" trending="false">
+			<Name>clubsTableStreamPort</Name>
+			<Description>Stream Port (Clubs)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Port used for live production signal.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="1007" trending="false">
+			<Name>clubsTableYouTubeStreamKey</Name>
+			<!-- SuppressValidator 2.14.7 Intended name of the service. -->
+			<Description>YouTube Stream Key (Clubs)</Description>
+			<!-- /SuppressValidator 2.14.7 -->
+			<Information>
+				<Subtext>
+					<![CDATA[Stream key for broadcasting on YouTube.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="2000" trending="false">
+			<Name>venuesTable</Name>
+			<Description>Venues</Description>
+			<Type>array</Type>
+			<ArrayOptions index="0" partial="true:50">
+				<ColumnOption idx="0" pid="2001" type="retrieved" options="" />
+				<ColumnOption idx="1" pid="2002" type="retrieved" options="" />
+				<ColumnOption idx="2" pid="2003" type="retrieved" options="" />
+				<ColumnOption idx="3" pid="2004" type="retrieved" options="" />
+				<ColumnOption idx="4" pid="2005" type="retrieved" options="" />
+				<ColumnOption idx="5" pid="2006" type="retrieved" options="" />
+				<ColumnOption idx="6" pid="2007" type="retrieved" options="" />
+			</ArrayOptions>
+			<Information>
+				<Subtext>
+					<![CDATA[This table contains a list of sports venues.]]>
+				</Subtext>
+			</Information>
+			<Interprete>
+				<RawType>numeric text</RawType>
+				<LengthType>next param</LengthType>
+				<Type>double</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+				<Positions>
+					<Position>
+						<Page>Venues</Page>
+						<Column>0</Column>
+						<Row>0</Row>
+					</Position>
+				</Positions>
+			</Display>
+			<Measurement>
+				<Type options=";tab=columns:2001|0-2002|1-2003|2-2004|3-2005|4-2006|5-2007|6,width:150-150-146-132-100-100-100,sort:STRING-STRING|ASC-STRING-STRING-STRING-STRING-STRING,lines:20,filter:true">table</Type>
+			</Measurement>
+		</Param>
+		<Param id="2001" trending="false">
+			<Name>venuesTableUuid</Name>
+			<Description>UUID (Venues)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[A unique ID of the venue.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="2002" trending="false">
+			<Name>venuesTableName</Name>
+			<Description>Name (Venues)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[The name of the venue.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="2003" trending="false">
+			<Name>venuesTableExternalDataProvider</Name>
+			<Description>External Data Provider (Venues)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Name of the external system providing venue data.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="2004" trending="false">
+			<Name>venuesTableExternalProviderId</Name>
+			<Description>External Provider ID (Venues)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[ID used by the external data provider.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="2005" trending="false">
+			<Name>venuesTableCity</Name>
+			<Description>City (Venues)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[City where the venue is located.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="2006" trending="false">
+			<Name>venuesTableZIPCode</Name>
+			<Description>ZIP Code (Venues)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Postal code of the venue location.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="2007" trending="false">
+			<Name>venuesTableAddress</Name>
+			<Description>Address (Venues)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Full address of the venue.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3000" trending="false">
+			<Name>liveProductionsTable</Name>
+			<Description>Live Productions</Description>
+			<Type>array</Type>
+			<ArrayOptions index="0" partial="true:50">
+				<ColumnOption idx="0" pid="3001" type="retrieved" options="" />
+				<ColumnOption idx="1" pid="3002" type="retrieved" options="" />
+				<ColumnOption idx="2" pid="3003" type="retrieved" options="" />
+				<ColumnOption idx="3" pid="3004" type="retrieved" options="" />
+				<ColumnOption idx="4" pid="3005" type="retrieved" options="" />
+				<ColumnOption idx="5" pid="3006" type="retrieved" options="" />
+				<ColumnOption idx="6" pid="3007" type="retrieved" options="" />
+				<ColumnOption idx="7" pid="3008" type="retrieved" options=";foreignKey=2000" />
+				<ColumnOption idx="8" pid="3009" type="retrieved" options="" />
+				<ColumnOption idx="9" pid="3010" type="retrieved" options="" />
+				<ColumnOption idx="10" pid="3011" type="retrieved" options=";foreignKey=1000" />
+				<ColumnOption idx="11" pid="3012" type="retrieved" options=";foreignKey=1000" />
+				<ColumnOption idx="12" pid="3013" type="retrieved" options="" />
+				<ColumnOption idx="13" pid="3014" type="retrieved" options="" />
+				<ColumnOption idx="14" pid="3015" type="retrieved" options="" />
+				<ColumnOption idx="15" pid="3016" type="retrieved" options=";save" />
+				<ColumnOption idx="16" pid="3017" type="retrieved" options="" />
+				<ColumnOption idx="17" pid="3018" type="retrieved" options="" />
+				<ColumnOption idx="18" pid="3019" type="retrieved" options="" />
+				<ColumnOption idx="19" pid="3020" type="retrieved" options="" />
+			</ArrayOptions>
+			<Information>
+				<Subtext>
+					<![CDATA[This table shows live productions.]]>
+				</Subtext>
+			</Information>
+			<Interprete>
+				<RawType>numeric text</RawType>
+				<LengthType>next param</LengthType>
+				<Type>double</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+				<Positions>
+					<Position>
+						<Page>Live Production</Page>
+						<Column>0</Column>
+						<Row>0</Row>
+					</Position>
+				</Positions>
+			</Display>
+			<Measurement>
+				<Type options=";tab=columns:3001|0-3002|1-3003|2-3006|5-3005|4-3004|3-3015|14-3014|13-3013|12-3012|11-3011|10-3010|9-3007|6-3008|7-3009|8-3016|15-3017|16-3018|17-3019|18-3020|19,width:150-150-156-100-156-156-166-122-100-100-101-100-110-100-100-156-100-100-100-100,sort:STRING-STRING-INT|DESC-STRING-INT-INT-STRING-STRING-STRING-STRING-STRING-STRING-STRING-STRING-STRING-INT-STRING-STRING-STRING-STRING,lines:20,filter:true">table</Type>
+			</Measurement>
+		</Param>
+		<Param id="3001" trending="false">
+			<Name>liveProductionsTableUuid</Name>
+			<Description>UUID (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Unique identifier of the sports event.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3002" trending="false">
+			<Name>liveProductionsTableTitle</Name>
+			<Description>Title (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Name or title of the event or match.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3003" trending="false">
+			<Name>liveProductionsTableProductionStart</Name>
+			<Description>Production Start (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Time when the live broadcast production begins.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>numeric text</RawType>
+				<LengthType>next param</LengthType>
+				<Type>double</Type>
+				<Decimals>8</Decimals>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type options="datetime">number</Type>
+			</Measurement>
+		</Param>
+		<Param id="3004" trending="false">
+			<Name>liveProductionsTableMatchStart</Name>
+			<Description>Match Start (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Scheduled start time of the sports match.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>numeric text</RawType>
+				<LengthType>next param</LengthType>
+				<Type>double</Type>
+				<Decimals>8</Decimals>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type options="datetime">number</Type>
+			</Measurement>
+		</Param>
+		<Param id="3005" trending="false">
+			<Name>liveProductionsTableProductionEnd</Name>
+			<Description>Production End (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Time when the live broadcast production ends.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>numeric text</RawType>
+				<LengthType>next param</LengthType>
+				<Type>double</Type>
+				<Decimals>8</Decimals>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type options="datetime">number</Type>
+			</Measurement>
+		</Param>
+		<Param id="3006" trending="false">
+			<Name>liveProductionsTableStatus</Name>
+			<Description>Status (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Current status of the event.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3007" trending="false">
+			<Name>liveProductionsTablePlayoutChannel</Name>
+			<Description>Playout Channel (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Channel or platform where the match is broadcasted.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3008" trending="false">
+			<Name>liveProductionsTableVenue</Name>
+			<Description>Venue (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Location where the match takes place.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3009" trending="false">
+			<Name>liveProductionsTableSport</Name>
+			<Description>Sport (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Type of sport.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3010" trending="false">
+			<Name>liveProductionsTableCompetition</Name>
+			<Description>Competition (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Name of the competition or league.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3011" trending="false">
+			<Name>liveProductionsTableHomeTeam</Name>
+			<Description>Home Team (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Name of the home team.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3012" trending="false">
+			<Name>liveProductionsTableGuestTeam</Name>
+			<Description>Guest Team (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Name of the away (guest) team.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3013" trending="false">
+			<Name>liveProductionsTableProvider</Name>
+			<Description>Provider (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Technical provider or production company delivering the broadcast.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3014" trending="false">
+			<Name>liveProductionsTableTransmissionType</Name>
+			<Description>Transmission Type (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Type of transmission used.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3015" trending="false">
+			<Name>liveProductionsTableTransmissionSignalName</Name>
+			<Description>Transmission Signal Name (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Name or label of the transmission signal used.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>other</RawType>
+				<LengthType>next param</LengthType>
+				<Type>string</Type>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3016" trending="false">
+			<Name>liveProductionsTableScriptStartTime</Name>
+			<Description>Script Start Time (Live Productions)</Description>
+			<Information>
+				<Subtext>
+					<![CDATA[Indicates the date and time when the script was started.]]>
+				</Subtext>
+			</Information>
+			<Type>read</Type>
+			<Interprete>
+				<RawType>numeric text</RawType>
+				<LengthType>next param</LengthType>
+				<Type>double</Type>
+				<Decimals>8</Decimals>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type options="datetime">number</Type>
+			</Measurement>
+		</Param>
+		<Param id="3017" trending="false">
+			<Name>liveProductionsTableProductionID</Name>
+			<Description>Production ID (Live Productions)</Description>
+			<Type>read</Type>
+			<Information>
+				<Subtext>
+					<![CDATA[The ID of the Live Production.]]>
+				</Subtext>
+			</Information>
+			<Interprete>
+				<RawType>other</RawType>
+				<Type>string</Type>
+				<LengthType>next param</LengthType>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3018" trending="false">
+			<Name>liveProductionsTableSource</Name>
+			<Description>Source (Live Productions)</Description>
+			<Type>read</Type>
+			<Information>
+				<Subtext>
+					<![CDATA[The name of the source used in this live production.]]>
+				</Subtext>
+			</Information>
+			<Interprete>
+				<RawType>other</RawType>
+				<Type>string</Type>
+				<LengthType>next param</LengthType>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3019" trending="false">
+			<Name>liveProductionsTableProcessing</Name>
+			<Description>Processing (Live Productions)</Description>
+			<Type>read</Type>
+			<Information>
+				<Subtext>
+					<![CDATA[The types of processing used in the live production.]]>
+				</Subtext>
+			</Information>
+			<Interprete>
+				<RawType>other</RawType>
+				<Type>string</Type>
+				<LengthType>next param</LengthType>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+		<Param id="3020" trending="false">
+			<Name>liveProductionsTableTaker</Name>
+			<Description>Taker (Live Productions)</Description>
+			<Type>read</Type>
+			<Information>
+				<Subtext>
+					<![CDATA[The third party takers for this live production. The Mimir, PlayOut and WSC takers are ignored.]]>
+				</Subtext>
+			</Information>
+			<Interprete>
+				<RawType>other</RawType>
+				<Type>string</Type>
+				<LengthType>next param</LengthType>
+				<Exceptions>
+					<Exception id="1" value="-1">
+						<Display state="disabled">N/A</Display>
+						<Value>-1</Value>
+					</Exception>
+				</Exceptions>
+			</Interprete>
+			<Display>
+				<RTDisplay>true</RTDisplay>
+			</Display>
+			<Measurement>
+				<Type>string</Type>
+			</Measurement>
+		</Param>
+	</Params>
+	<HTTP>
+		<Session id="1" name="RequestClubsData">
+			<Connection id="0">
+				<Request verb="GET" url="/planning/api/sport/clubs">
+					<Parameters>
+						<Parameter key="sortOrder">asc</Parameter>
+						<Parameter key="page" pid="3" />
+						<Parameter key="limit">100</Parameter>
+					</Parameters>
+					<Headers>
+						<Header key="accept">application/json</Header>
+						<!-- SuppressValidator 8.3.1 API key included in x-api-auth-token-secret header. -->
+						<Header key="x-api-auth-token-secret" pid="9" />
+						<!-- /SuppressValidator 8.3.1 -->
+					</Headers>
+				</Request>
+				<Response statusCode="4">
+					<Content pid="5" />
+				</Response>
+			</Connection>
+		</Session>
+		<Session id="2" name="RequestVenuesData">
+			<Connection id="0">
+				<Request verb="GET" url="/planning/api/sport/venues">
+					<Parameters>
+						<Parameter key="sortOrder">asc</Parameter>
+						<Parameter key="page" pid="6" />
+						<Parameter key="limit">100</Parameter>
+					</Parameters>
+					<Headers>
+						<Header key="accept">application/json</Header>
+						<!-- SuppressValidator 8.3.1 API key included in x-api-auth-token-secret header. -->
+						<Header key="x-api-auth-token-secret" pid="9" />
+						<!-- /SuppressValidator 8.3.1 -->
+					</Headers>
+				</Request>
+				<Response statusCode="7">
+					<Content pid="8" />
+				</Response>
+			</Connection>
+		</Session>
+		<Session id="3" name="RequestLiveProductionData">
+			<Connection id="0">
+				<Request verb="GET" url="/planning/api/live-productions">
+					<Parameters>
+						<Parameter key="scheduledAt[gte]" pid="16" />
+						<Parameter key="scheduledAt[lte]" pid="17" />
+						<Parameter key="sortOrder">asc</Parameter>
+						<Parameter key="page" pid="10" />
+						<Parameter key="limit">100</Parameter>
+					</Parameters>
+					<Headers>
+						<Header key="accept">application/json</Header>
+						<!-- SuppressValidator 8.3.1 API key included in x-api-auth-token-secret header. -->
+						<Header key="x-api-auth-token-secret" pid="9" />
+						<!-- /SuppressValidator 8.3.1 -->
+					</Headers>
+				</Request>
+				<Response statusCode="11">
+					<Content pid="12" />
+				</Response>
+			</Connection>
+		</Session>
+	</HTTP>
+	<QActions>
+		<QAction id="1" name="Precompiled Code" encoding="csharp" options="precompile" dllImport="skyline.dataminer.utils.protocol.extension\1.0.0.4\lib\net462\Skyline.DataMiner.Utils.Protocol.Extension.dll">
+			<![CDATA[namespace QActionsShared
+{
+    using System;
+    using System.Collections.Generic;
+    using Skyline.DataMiner.Net.Messages;
+    using Skyline.DataMiner.Scripting;
+    using Parameter = Skyline.DataMiner.Scripting.Parameter;
+
+    public static class Helper
+    {
+        public static readonly string ExceptionValue = "-1";
+        public static readonly double Epsilon = 0.001;
+        public static readonly string InitialPage = "1";
+
+        public static void CallLiveProductionScript(SLProtocolExt protocol, List<string> newProductionKeys, string action)
+        {
+            try
+            {
+                string inputKeys = string.Join(";", newProductionKeys);
+                var scriptParameterUuuid = "PARAMETERBYNAME:UUID:" + inputKeys;
+                string[] scriptOptions = { scriptParameterUuuid, "PARAMETERBYNAME:Action:" + action };
+
+                ExecuteScriptMessage message = new ExecuteScriptMessage
+                {
+                    ScriptName = "dyn-as-processliveproduction",
+                    Options = new SA(scriptOptions),
+                    DataMinerID = protocol.DataMinerID,
+                };
+
+                var response = protocol.ExecuteScript(message);
+                bool succeeded = response != null && !response.HadError;
+
+                if (succeeded && action == "Ended")
+                {
+                    foreach (var key in newProductionKeys)
+                    {
+                        protocol.SetParameterIndexByKey(Parameter.Liveproductionstable.tablePid, key, Parameter.Liveproductionstable.Idx.liveproductionstablescriptstarttime_3016 + 1, DateTime.Now.ToOADate());
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                protocol.Log("QA" + protocol.QActionID + "|" + protocol.GetTriggerParameter() + "|Run|Exception thrown:" + Environment.NewLine + ex, LogType.Error, LogLevel.NoLogging);
+            }
+        }
+    }
+
+    public static class Triggers
+    {
+        public static readonly int RequestVenuesData = 1;
+        public static readonly int RequestClubsData = 2;
+        public static readonly int RequestLiveProductionsData = 4;
+    }
+}
+]]>
+		</QAction>
+		<QAction id="2" name="Polling Manager" encoding="csharp" triggers="1;2;5;8;12;13" dllImport="System.Transactions.dll;System.Numerics.dll;System.Security.dll;alphafs.new\2.3.0\lib\net47\AlphaFS.dll;newtonsoft.json\13.0.3\lib\net45\Newtonsoft.Json.dll;skyline.dataminer.cicd.filesystem\1.1.0\lib\netstandard2.0\Skyline.DataMiner.CICD.FileSystem.dll;skyline.dataminer.utils.protocol.extension\1.0.0.4\lib\net462\Skyline.DataMiner.Utils.Protocol.Extension.dll;system.buffers\4.5.1\lib\net461\System.Buffers.dll;system.numerics.vectors\4.5.0\lib\net46\System.Numerics.Vectors.dll;system.runtime.compilerservices.unsafe\6.0.0\lib\net461\System.Runtime.CompilerServices.Unsafe.dll;system.memory\4.5.5\lib\net461\System.Memory.dll;system.valuetuple\4.5.0\lib\net47\System.ValueTuple.dll;system.formats.asn1\9.0.2\lib\net462\System.Formats.Asn1.dll;microsoft.bcl.cryptography\9.0.2\lib\net462\Microsoft.Bcl.Cryptography.dll;system.security.cryptography.pkcs\9.0.2\lib\net462\System.Security.Cryptography.Pkcs.dll;skyline.dataminer.utils.securecoding\2.2.1\lib\netstandard2.0\Skyline.DataMiner.Utils.SecureCoding.dll;system.runtime.compilerservices.unsafe\4.5.3\lib\net461\;[ProtocolName].[ProtocolVersion].QAction.1.dll">
+			<![CDATA[using System;
+using System.Collections.Generic;
+using Handlers;
+using PollingCycle;
+using QActionsShared;
+using Skyline.DataMiner.Scripting;
+using static QActionsShared.Helper;
+
+//---------------------------------
+// QAction_2.cs
+//---------------------------------
+
+/// <summary>
+/// DataMiner QAction Class: After Startup.
+/// </summary>
+public class QAction
+{
+    private readonly Dictionary<PollingType, IPollingCycle> PollingCycles = new Dictionary <PollingType, IPollingCycle>
+    {
+        { PollingType.LiveProductions, new LiveProductionsPollingCycle() },
+        { PollingType.Venues, new VenuesPollingCycle() },
+        { PollingType.Clubs, new ClubsPollingCycle() },
+    };
+
+    private readonly Dictionary<int, PollingType> PollingParametersMap = new Dictionary<int, PollingType>
+    {
+        { Parameter.polledliveproductionsdata_12, PollingType.LiveProductions },
+        { Parameter.polledvenuesdata_8, PollingType.Venues },
+        { Parameter.polledclubsdata_5, PollingType.Clubs },
+        { 13, PollingType.LiveProductions },
+        { 1, PollingType.Venues },
+        { 2, PollingType.Clubs },
+    };
+
+    /// <summary>
+    /// The QAction entry point.
+    /// </summary>
+    /// <param name="protocol">Link with SLProtocol process.</param>
+    public void Run(SLProtocolExt protocol)
+    {
+        try
+        {
+            string apiKey = Convert.ToString(protocol.GetParameter(Parameter.httpapikey_9));
+            if (String.IsNullOrWhiteSpace(apiKey))
+            {
+                protocol.Log($"QA{protocol.QActionID}|API Key is missing.", LogType.Error, LogLevel.NoLogging);
+                return;
+            }
+
+            int triggerParameter = protocol.GetTriggerParameter();
+            var pollingType = PollingParametersMap[triggerParameter];
+
+            switch (triggerParameter)
+            {
+                case 13:
+                case 1:
+                case 2:
+                    PollingCycles[pollingType].StartPolling(protocol);
+                    return;
+                case Parameter.polledliveproductionsdata_12:
+                case Parameter.polledvenuesdata_8:
+                case Parameter.polledclubsdata_5:
+                    PollingCycles[pollingType].HandleResponse(protocol);
+                    IsPollingFinished(protocol);
+                    return;
+                default:
+                    protocol.Log("QA" + protocol.QActionID + "|" + protocol.GetTriggerParameter() + "|Trigger is not support.", LogType.Error, LogLevel.NoLogging);
+                    return;
+            }
+        }
+        catch (Exception ex)
+        {
+            protocol.Log("QA" + protocol.QActionID + "|" + protocol.GetTriggerParameter() + "|Run|Exception thrown:" + Environment.NewLine + ex, LogType.Error, LogLevel.NoLogging);
+        }
+    }
+
+    private void IsPollingFinished(SLProtocolExt protocol)
+    {
+        var liveProductionsCycle = PollingCycles[PollingType.LiveProductions] as LiveProductionsPollingCycle;
+
+        if (PollingCycles[PollingType.Clubs].IsFinished && PollingCycles[PollingType.Venues].IsFinished && PollingCycles[PollingType.LiveProductions].IsFinished && liveProductionsCycle.NewLiveProductions.Count > 0)
+        {
+            CallLiveProductionScript(protocol, liveProductionsCycle.NewLiveProductions, "New");
+            protocol.CheckTrigger(7);
+        }
+    }
+}
+//---------------------------------
+// Handlers\ClubsHandler.cs
+//---------------------------------
+namespace Handlers
+{
+    using System;
+    using ClubApiResponse;
+    using PollingCycle;
+    using QActionsShared;
+    using Skyline.DataMiner.Scripting;
+    using Skyline.DataMiner.Utils.SecureCoding.SecureSerialization.Json.Newtonsoft;
+
+    public static class ClubsHandler
+    {
+        public static void HandleClubsResponse(SLProtocolExt protocol, ClubsPollingCycle clubsPollingCycle)
+        {
+            string statusCode = Convert.ToString(protocol.GetParameter(Parameter.requestclubsstatuscode_4));
+            if (!statusCode.Contains("200"))
+            {
+                protocol.Log($"{nameof(HandleClubsResponse)}|HTTP request unsuccessful. Status code: {statusCode}", LogType.Error, LogLevel.NoLogging);
+                return;
+            }
+
+            string response = Convert.ToString(protocol.GetParameter(Parameter.polledclubsdata_5));
+            var clubsData = SecureNewtonsoftDeserialization.DeserializeObject<ClubsResponse>(response);
+            foreach (var club in clubsData.Items)
+            {
+                var row = CreateClubsRow(club);
+                clubsPollingCycle.PolledClubs.Add(row);
+            }
+
+            string nextPage = (clubsData.CurrentPage + 1).ToString();
+            if (clubsData.CurrentPage + 1 <= clubsData.TotalPageCount)
+            {
+                protocol.SetParameter(Parameter.clubspageparam_3, nextPage);
+                protocol.CheckTrigger(Triggers.RequestClubsData);
+            }
+            else
+            {
+                protocol.clubstable.FillArray(clubsPollingCycle.PolledClubs);
+                clubsPollingCycle.IsFinished = true;
+            }
+        }
+
+        private static ClubstableQActionRow CreateClubsRow(Club club)
+        {
+            var row = new ClubstableQActionRow
+            {
+                Clubstableuuid_1001 = club.Uuid,
+                Clubstablename_1002 = club.Name,
+                Clubstablesporttype_1003 = club.Sport.ToString(),
+                Clubstablevenue_1004 = club.Venue ?? Helper.ExceptionValue,
+                Clubstablestreamipaddress_1005 = club.LiveProductionDefaults?.SpontentSignalDelivery?.IpAddress ?? Helper.ExceptionValue,
+                Clubstablestreamport_1006 = club.LiveProductionDefaults?.SpontentSignalDelivery?.Port ?? Helper.ExceptionValue,
+                Clubstableyoutubestreamkey_1007 = club.LiveProductionDefaults?.YouTubeStreamKey ?? Helper.ExceptionValue,
+            };
+            return row;
+        }
+    }
+}
+
+//---------------------------------
+// Handlers\LiveProductionHandler.cs
+//---------------------------------
+namespace Handlers
+{
+    using System;
+    using System.Collections.Generic;
+    using System.Linq;
+    using LiveProductionApiResponse;
+    using PollingCycle;
+    using QActionsShared;
+    using Skyline.DataMiner.Scripting;
+    using Skyline.DataMiner.Utils.Protocol.Extension;
+    using Skyline.DataMiner.Utils.SecureCoding.SecureSerialization.Json.Newtonsoft;
+    using Parameter = Skyline.DataMiner.Scripting.Parameter;
+
+    public static class LiveProductionHandler
+    {
+        public static void HandleLiveProductionsResponse(SLProtocolExt protocol, LiveProductionsPollingCycle liveProductionsPollingCycle)
+        {
+            string statusCode = Convert.ToString(protocol.GetParameter(Parameter.requestliveproductionsstatuscode_11));
+            if (!statusCode.Contains("200"))
+            {
+                protocol.Log($"{nameof(HandleLiveProductionsResponse)}|HTTP request unsuccessful. Status code: {statusCode}", LogType.Error, LogLevel.NoLogging);
+                return;
+            }
+
+            string response = Convert.ToString(protocol.GetParameter(Parameter.polledliveproductionsdata_12));
+            var liveProductionsData = SecureNewtonsoftDeserialization.DeserializeObject<LiveProductionResponse>(response);
+            var eventScriptStartTimes = GetScriptStartTimes(protocol);
+            foreach (var liveProduction in liveProductionsData.Items)
+            {
+                var row = CreateLiveProductionRow(liveProduction, eventScriptStartTimes);
+                liveProductionsPollingCycle.PolledLiveProductions.Add(row);
+            }
+
+            string nextPage = (liveProductionsData.CurrentPage + 1).ToString();
+            if (liveProductionsData.CurrentPage + 1 <= liveProductionsData.TotalPageCount)
+            {
+                protocol.SetParameter(Parameter.liveproductionspageparam_10, nextPage);
+                protocol.CheckTrigger(Triggers.RequestLiveProductionsData);
+            }
+            else
+            {
+                var existingKeys = protocol.GetKeys(Parameter.Liveproductionstable.tablePid);
+                var polledKeys = liveProductionsPollingCycle.PolledLiveProductions.Select(row => row.Key).ToList();
+                liveProductionsPollingCycle.NewLiveProductions.AddRange(polledKeys.Except(existingKeys).ToList());
+                protocol.liveproductionstable.FillArray(liveProductionsPollingCycle.PolledLiveProductions);
+                liveProductionsPollingCycle.IsFinished = true;
+            }
+        }
+
+        private static Dictionary<string, double> GetScriptStartTimes(SLProtocolExt protocol)
+        {
+            var liveProductionsColumns =
+            protocol.GetColumns(
+            Parameter.Liveproductionstable.tablePid,
+            new uint[]
+            {
+                Parameter.Liveproductionstable.Idx.liveproductionstableuuid_3001,
+                Parameter.Liveproductionstable.Idx.liveproductionstablescriptstarttime_3016,
+            });
+            var uuids = (object[])liveProductionsColumns[0];
+            var scriptStartTimes = (object[])liveProductionsColumns[1];
+            var existingLiveProductions = new Dictionary<string, double>();
+
+            for (int i = 0; i < uuids.Length; i++)
+            {
+                var key = (string)uuids[i];
+                var value = (double)scriptStartTimes[i];
+
+                if (!string.IsNullOrEmpty(key))
+                    existingLiveProductions[key] = value;
+            }
+
+            return existingLiveProductions;
+        }
+
+        private static LiveproductionstableQActionRow CreateLiveProductionRow(LiveProduction liveProduction, Dictionary<string, double> eventScriptStartTimes)
+        {
+            string transmissionType = string.Empty;
+            string transmissionSignalName = string.Empty;
+            foreach (var signal in liveProduction?.SignalChain?.Signals ?? Enumerable.Empty<Signal>())
+            {
+                transmissionType = signal?.SignalTransmission?.Mode?.ToString() ?? transmissionType;
+                if (signal?.SignalTransmission?.DefaultConnection?.CustomFlowName != null)
+                {
+                    transmissionSignalName = signal.SignalTransmission.DefaultConnection.CustomFlowName;
+                    break;
+                }
+            }
+
+            // Concatenate all enrichment types separated by ','; fall back to Helper.ExceptionValue when none present.
+            string processingConcatenated = Helper.ExceptionValue;
+            if (liveProduction?.SignalChain?.Enrichments != null)
+            {
+                var types = liveProduction.SignalChain.Enrichments
+                    .Select(e => e?.Type?.ToString())
+                    .Where(s => !string.IsNullOrEmpty(s))
+                    .ToList();
+
+                if (types.Any())
+                {
+                    processingConcatenated = string.Join(",", types);
+                }
+            }
+
+            // Concatenate all third-party taker names separated by ','; exclude entries containing "Mimir", "Playout" or "WSC".
+            // Fall back to Helper.ExceptionValue when none remain after filtering.
+            string takerConcatenated = Helper.ExceptionValue;
+            if (liveProduction?.SignalChain?.ThirdPartyTakers != null)
+            {
+                var names = liveProduction.SignalChain.ThirdPartyTakers
+                    .Select(t => t?.Name)
+                    .Where(n => !string.IsNullOrEmpty(n)
+                                && !n.ToLowerInvariant().Contains("mimir")
+                                && !n.ToLowerInvariant().Contains("playout")
+                                && !n.ToLowerInvariant().Contains("wsc"))
+                    .ToList();
+
+                if (names.Any())
+                {
+                    takerConcatenated = string.Join(",", names);
+                }
+            }
+
+            var row = new LiveproductionstableQActionRow
+            {
+                Liveproductionstableuuid_3001 = liveProduction.Uuid,
+                Liveproductionstabletitle_3002 = liveProduction.Title,
+                Liveproductionstableproductionstart_3003 = DateTime.TryParse(liveProduction.ProductionStart, out var parsedStartDate) ? parsedStartDate.ToOADate() : double.Parse(Helper.ExceptionValue),
+                Liveproductionstablematchstart_3004 = DateTime.TryParse(liveProduction.Relation?.Match?.ScheduledAt, out var parsedMatchDate) ? parsedMatchDate.ToOADate() : double.Parse(Helper.ExceptionValue),
+                Liveproductionstableproductionend_3005 = DateTime.TryParse(liveProduction.ProductionEnd, out var parsedEndDate) ? parsedEndDate.ToOADate() : double.Parse(Helper.ExceptionValue),
+                Liveproductionstablestatus_3006 = liveProduction.Status?.ToString(),
+                Liveproductionstableplayoutchannel_3007 = liveProduction.PlayoutChannel?.ToString() ?? Helper.ExceptionValue,
+                Liveproductionstablevenue_3008 = liveProduction.Venue ?? Helper.ExceptionValue,
+                Liveproductionstablesport_3009 = liveProduction.Relation?.Sport?.ToString() ?? Helper.ExceptionValue,
+                Liveproductionstablecompetition_3010 = liveProduction.Relation?.Competition?.Name ?? Helper.ExceptionValue,
+                Liveproductionstablehometeam_3011 = liveProduction.Relation?.Match?.HomeSide ?? Helper.ExceptionValue,
+                Liveproductionstableguestteam_3012 = liveProduction.Relation?.Match?.AwaySide ?? Helper.ExceptionValue,
+                Liveproductionstableprovider_3013 = liveProduction.SignalChain?.Providers.FirstOrDefault()?.Type?.ToString() ?? Helper.ExceptionValue,
+                Liveproductionstabletransmissiontype_3014 = transmissionType,
+                Liveproductionstabletransmissionsignalname_3015 = transmissionSignalName,
+                Liveproductionstablescriptstarttime_3016 = eventScriptStartTimes.ContainsKey(liveProduction.Uuid) ? eventScriptStartTimes[liveProduction.Uuid] : double.Parse(Helper.ExceptionValue),
+                Liveproductionstableproductionid_3017 = liveProduction.Number ?? Helper.ExceptionValue,
+                Liveproductionstablesource_3018 = liveProduction.SignalChain.ExternalSources.FirstOrDefault()?.Name ?? Helper.ExceptionValue,
+                Liveproductionstableprocessing_3019 = processingConcatenated,
+                Liveproductionstabletaker_3020 = takerConcatenated,
+            };
+            return row;
+        }
+    }
+}
+
+//---------------------------------
+// Handlers\VenuesHandler.cs
+//---------------------------------
+namespace Handlers
+{
+    using System;
+    using PollingCycle;
+    using QActionsShared;
+    using Skyline.DataMiner.Scripting;
+    using Skyline.DataMiner.Utils.SecureCoding.SecureSerialization.Json.Newtonsoft;
+    using VenuesApiResponse;
+    using static QActionsShared.Helper;
+
+    public static class VenuesHandler
+    {
+        public static void HandleVenuesResponse(SLProtocolExt protocol, VenuesPollingCycle venuesPollingCycle)
+        {
+            string statusCode = Convert.ToString(protocol.GetParameter(Parameter.requestvenuesstatuscode_7));
+            if (!statusCode.Contains("200"))
+            {
+                protocol.Log($"{nameof(HandleVenuesResponse)}|HTTP request unsuccessful. Status code: {statusCode}", LogType.Error, LogLevel.NoLogging);
+                return;
+            }
+
+            string response = Convert.ToString(protocol.GetParameter(Parameter.polledvenuesdata_8));
+            var venuesData = SecureNewtonsoftDeserialization.DeserializeObject<VenuesResponse>(response);
+            foreach (var venue in venuesData.Items)
+            {
+                var row = CreateVenueRow(venue);
+                venuesPollingCycle.PolledVenues.Add(row);
+            }
+
+            string nextPage = (venuesData.CurrentPage + 1).ToString();
+            if (venuesData.CurrentPage + 1 <= venuesData.TotalPageCount)
+            {
+                protocol.SetParameter(Parameter.venuespageparam_6, nextPage);
+                protocol.CheckTrigger(Triggers.RequestVenuesData);
+            }
+            else
+            {
+                protocol.venuestable.FillArray(venuesPollingCycle.PolledVenues);
+                venuesPollingCycle.IsFinished = true;
+            }
+        }
+
+        private static VenuestableQActionRow CreateVenueRow(Venue venue)
+        {
+            var row = new VenuestableQActionRow
+            {
+                Venuestableuuid_2001 = venue.Uuid,
+                Venuestablename_2002 = venue.Name,
+                Venuestableexternaldataprovider_2003 = venue.Metadata?.ExternalDataProvider ?? Helper.ExceptionValue,
+                Venuestableexternalproviderid_2004 = venue.Metadata?.ExternalDataProviderId ?? Helper.ExceptionValue,
+                Venuestablecity_2005 = venue.City ?? Helper.ExceptionValue,
+                Venuestablezipcode_2006 = venue.ZipCode ?? Helper.ExceptionValue,
+                Venuestableaddress_2007 = venue.Address ?? Helper.ExceptionValue,
+            };
+
+            return row;
+        }
+    }
+}
+
+//---------------------------------
+// PollingCycle.cs
+//---------------------------------
+namespace QActionsShared
+{
+    using System.Collections.Generic;
+    using Skyline.DataMiner.Scripting;
+
+    public class PollingCycle
+    {
+        public PollingCycle()
+        {
+            PolledLiveProductions = new List<QActionTableRow>();
+            PolledVenues = new List<QActionTableRow>();
+            PolledClubs = new List<QActionTableRow>();
+            NewLiveProductions = new List<string>();
+        }
+
+        public List<QActionTableRow> PolledLiveProductions { get; }
+
+        public List<QActionTableRow> PolledVenues { get; }
+
+        public List<QActionTableRow> PolledClubs { get; }
+
+        public List<string> NewLiveProductions { get; }
+
+        public bool PollingLiveProductionsFinished { get; set; }
+
+        public bool PollingVenuesFinished { get; set; }
+
+        public bool PollingClubsFinished { get; set; }
+    }
+}
+
+//---------------------------------
+// PollingCycle\ClubsPollingCycle.cs
+//---------------------------------
+namespace PollingCycle
+{
+    using System.Collections.Generic;
+    using Handlers;
+    using QActionsShared;
+    using Skyline.DataMiner.Scripting;
+
+    public class ClubsPollingCycle : IPollingCycle
+    {
+        public List<QActionTableRow> PolledClubs { get; } = new List<QActionTableRow>();
+
+        public bool IsFinished { get; set; }
+
+        public void StartPolling(SLProtocolExt protocol)
+        {
+            PolledClubs.Clear();
+            IsFinished = false;
+            protocol.SetParameter(Parameter.clubspageparam_3, Helper.InitialPage);
+            protocol.CheckTrigger(Triggers.RequestClubsData);
+        }
+
+        public void HandleResponse(SLProtocolExt protocol)
+        {
+            ClubsHandler.HandleClubsResponse(protocol, this);
+        }
+    }
+}
+
+//---------------------------------
+// PollingCycle\IPollingCycle.cs
+//---------------------------------
+namespace PollingCycle
+{
+    using Skyline.DataMiner.Scripting;
+
+    public interface IPollingCycle
+    {
+        bool IsFinished { get; set; }
+
+        void StartPolling(SLProtocolExt protocol);
+
+        void HandleResponse(SLProtocolExt protocol);
+    }
+}
+//---------------------------------
+// PollingCycle\LiveProductionsPollingCycle.cs
+//---------------------------------
+namespace PollingCycle
+{
+    using System;
+    using System.Collections.Generic;
+    using Handlers;
+    using QActionsShared;
+    using Skyline.DataMiner.Scripting;
+
+    public class LiveProductionsPollingCycle : IPollingCycle
+    {
+        public List<QActionTableRow> PolledLiveProductions { get; } = new List<QActionTableRow>();
+
+        public List<string> NewLiveProductions { get; } = new List<string>();
+
+        public bool IsFinished { get; set; }
+
+        public void StartPolling(SLProtocolExt protocol)
+        {
+            PolledLiveProductions.Clear();
+            NewLiveProductions.Clear();
+            IsFinished = false;
+            SetDateParameters(protocol);
+            protocol.SetParameter(Parameter.liveproductionspageparam_10, Helper.InitialPage);
+            protocol.CheckTrigger(Triggers.RequestLiveProductionsData);
+        }
+
+        public void HandleResponse(SLProtocolExt protocol)
+        {
+            LiveProductionHandler.HandleLiveProductionsResponse(protocol, this);
+        }
+
+        private static void SetDateParameters(SLProtocolExt protocol)
+        {
+            var daysInput = (object[])protocol.GetParameters(new uint[] { Parameter.liveproductionretentionaftermatchstart_14, Parameter.liveproductionretentionbeforematchstart_15 });
+            int daysAfterMatchStart = Convert.ToInt32(daysInput[0]) / 24;
+            int daysBeforeMatchStart = Convert.ToInt32(daysInput[1]) / 24;
+
+            var dateAfter = DateTime.Now.AddDays(-daysAfterMatchStart).ToString("yyyy-MM-dd");
+            var dateBefore = DateTime.Now.AddDays(daysBeforeMatchStart).ToString("yyyy-MM-dd");
+            protocol.SetParameters(new int[] { Parameter.liveproductionsgtparam_16, Parameter.liveproductionsltparam_17 }, new object[] { dateAfter, dateBefore });
+        }
+    }
+}
+
+//---------------------------------
+// PollingCycle\PollingType.cs
+//---------------------------------
+namespace PollingCycle
+{
+    public enum PollingType
+    {
+        LiveProductions,
+        Venues,
+        Clubs,
+    }
+}
+
+//---------------------------------
+// PollingCycle\VenuesPollingCycle.cs
+//---------------------------------
+namespace PollingCycle
+{
+    using System.Collections.Generic;
+    using Handlers;
+    using QActionsShared;
+    using Skyline.DataMiner.Scripting;
+
+    public class VenuesPollingCycle : IPollingCycle
+    {
+        public List<QActionTableRow> PolledVenues { get; } = new List<QActionTableRow>();
+
+        public bool IsFinished { get; set; }
+
+        public void StartPolling(SLProtocolExt protocol)
+        {
+            PolledVenues.Clear();
+            IsFinished = false;
+            protocol.SetParameter(Parameter.venuespageparam_6, Helper.InitialPage);
+            protocol.CheckTrigger(Triggers.RequestVenuesData);
+        }
+
+        public void HandleResponse(SLProtocolExt protocol)
+        {
+            VenuesHandler.HandleVenuesResponse(protocol, this);
+        }
+    }
+}
+
+//---------------------------------
+// Responses\ClubsResponse.cs
+//---------------------------------
+namespace ClubApiResponse
+{
+    using System.Collections.Generic;
+    using Newtonsoft.Json;
+
+    public class ClubsResponse
+    {
+        [JsonProperty("items")]
+        public List<Club> Items { get; set; }
+
+        [JsonProperty("currentPage")]
+        public int CurrentPage { get; set; }
+
+        [JsonProperty("totalPages")]
+        public int TotalPageCount { get; set; }
+    }
+
+    public class Club
+    {
+        [JsonProperty("uuid")]
+        public string Uuid { get; set; }
+
+        [JsonProperty("sport")]
+        public SportType Sport { get; set; }
+
+        [JsonProperty("name")]
+        public string Name { get; set; }
+
+        [JsonProperty("venue")]
+        public string Venue { get; set; }
+
+        [JsonProperty("liveProductionDefaults")]
+        public ClubLiveProductionDefaults LiveProductionDefaults { get; set; }
+    }
+
+    public enum SportType
+    {
+        basketball,
+        handball,
+        tabletennis,
+        volleyball,
+        hockey
+    }
+
+    public class ClubLiveProductionDefaults
+    {
+        [JsonProperty("spontentSignalDelivery")]
+        public SpontentSignalDelivery SpontentSignalDelivery { get; set; }
+
+        [JsonProperty("youTubeStreamKey")]
+        public string YouTubeStreamKey { get; set; }
+    }
+
+    public class SpontentSignalDelivery
+    {
+        [JsonProperty("ipAddress")]
+        public string IpAddress { get; set; }
+
+        [JsonProperty("port")]
+        public string Port { get; set; }
+    }
+}
+
+//---------------------------------
+// Responses\LiveProductionResponse.cs
+//---------------------------------
+namespace LiveProductionApiResponse
+{
+    using System.Collections.Generic;
+    using Newtonsoft.Json;
+
+    public class LiveProductionResponse
+    {
+        [JsonProperty("items")]
+        public List<LiveProduction> Items { get; set; }
+
+        [JsonProperty("currentPage")]
+        public int CurrentPage { get; set; }
+
+        [JsonProperty("totalPages")]
+        public int TotalPageCount { get; set; }
+    }
+
+    public class LiveProduction
+    {
+        [JsonProperty("uuid")]
+        public string Uuid { get; set; }
+
+        [JsonProperty("number")]
+        public string Number { get; set; }
+
+        [JsonProperty("title")]
+        public string Title { get; set; }
+
+        [JsonProperty("editorialType")]
+        public string EditorialType { get; set; }
+
+        [JsonProperty("createdAt")]
+        public string CreatedAt { get; set; }
+
+        [JsonProperty("lastUpdated")]
+        public string LastUpdated { get; set; }
+
+        [JsonProperty("scheduledAt")]
+        public string ScheduledAt { get; set; }
+
+        [JsonProperty("productionStart")]
+        public string ProductionStart { get; set; }
+
+        [JsonProperty("productionEnd")]
+        public string ProductionEnd { get; set; }
+
+        [JsonProperty("status")]
+        public ProductionStatusType? Status { get; set; }
+
+        [JsonProperty("playoutChannel")]
+        public int? PlayoutChannel { get; set; }
+
+        [JsonProperty("venue")]
+        public string Venue { get; set; }
+
+        [JsonProperty("remarks")]
+        public string Remarks { get; set; }
+
+        [JsonProperty("relation")]
+        public Relation Relation { get; set; }
+
+        [JsonProperty("signalChain")]
+        public SignalChain SignalChain { get; set; }
+    }
+
+    public enum ProductionStatusType
+    {
+        open,
+        ready,
+        blocked,
+        done,
+        cancelled
+    }
+
+    public class SignalChain
+    {
+        [JsonProperty("providers")]
+        public List<AbstractProvider> Providers { get; set; }
+
+        [JsonProperty("signals")]
+        public List<Signal> Signals { get; set; }
+
+        [JsonProperty("externalSources")]
+        public List<ExternalSource> ExternalSources { get; set; }
+
+        [JsonProperty("enrichments")]
+        public List<Enrichment> Enrichments { get; set; }
+
+        [JsonProperty("thirdPartyTakers")]
+        public List<ThirdPartyTaker> ThirdPartyTakers { get; set; }
+    }
+
+    public class ExternalSource
+    {
+        [JsonProperty("name")]
+        public string Name { get; set; }
+    }
+    public class Enrichment
+    {
+        [JsonProperty("type")]
+        public string Type { get; set; }
+    }
+
+    public class ThirdPartyTaker
+    {
+        [JsonProperty("name")]
+        public string Name { get; set; }
+    }
+
+    public class Signal
+    {
+        [JsonProperty("signalTransmission")]
+        public AbstractSignalTransmission SignalTransmission { get; set; }
+    }
+
+    public class AbstractSignalTransmission
+    {
+        [JsonProperty("mode")]
+        public SignalTransmissionModeType? Mode { get; set; }
+
+        [JsonProperty("defaultConnection")]
+        public DefaultConnection DefaultConnection { get; set; }
+    }
+
+    public class DefaultConnection
+    {
+        [JsonProperty("customFlowName")]
+        public string CustomFlowName { get; set; }
+    }
+
+    public enum SignalTransmissionModeType
+    {
+        unknown,
+        @internal,
+        ip,
+        wan,
+        satellite
+    }
+
+    public class AbstractProvider
+    {
+        [JsonProperty("type")]
+        public SignalProviderType? Type { get; set; }
+
+        [JsonProperty("remarks")]
+        public string Remarks { get; set; }
+    }
+
+    public enum SignalProviderType
+    {
+        generic,
+        nep,
+        spontent,
+        pixellot
+    }
+
+    public class Relation
+    {
+        [JsonProperty("type")]
+        public RelationType Type { get; set; }
+
+        [JsonProperty("sport")]
+        public SportType? Sport { get; set; }
+
+        [JsonProperty("competition")]
+        public RelatedCompetition Competition { get; set; }
+
+        [JsonProperty("match")]
+        public RelatedMatch Match { get; set; }
+    }
+
+    public enum RelationType
+    {
+        competition,
+        match,
+        sport
+    }
+
+    public enum SportType
+    {
+        basketball,
+        handball,
+        tabletennis,
+        volleyball,
+        hockey
+    }
+
+    public class RelatedCompetition
+    {
+        [JsonProperty("uuid")]
+        public string Uuid { get; set; }
+
+        [JsonProperty("sport")]
+        public SportType Sport { get; set; }
+
+        [JsonProperty("name")]
+        public string Name { get; set; }
+
+    }
+
+    public class RelatedMatch
+    {
+        [JsonProperty("uuid")]
+        public string Uuid { get; set; }
+
+        [JsonProperty("sport")]
+        public SportType Sport { get; set; }
+
+        [JsonProperty("scheduledAt")]
+        public string ScheduledAt { get; set; }
+
+        [JsonProperty("homeSide")]
+        public string HomeSide { get; set; }
+
+        [JsonProperty("awaySide")]
+        public string AwaySide { get; set; }
+
+    }
+}
+
+//---------------------------------
+// Responses\VenuesResponse.cs
+//---------------------------------
+namespace VenuesApiResponse
+{
+    using System.Collections.Generic;
+    using Newtonsoft.Json;
+
+    public class VenuesResponse
+    {
+        [JsonProperty("items")]
+        public List<Venue> Items { get; set; }
+
+        [JsonProperty("currentPage")]
+        public int CurrentPage { get; set; }
+
+        [JsonProperty("totalPages")]
+        public int TotalPageCount { get; set; }
+    }
+
+    public class Venue
+    {
+        [JsonProperty("uuid")]
+        public string Uuid { get; set; }
+
+        [JsonProperty("name")]
+        public string Name { get; set; }
+
+        [JsonProperty("metadata")]
+        public VenueMetadata Metadata { get; set; }
+
+        [JsonProperty("city")]
+        public string City { get; set; }
+
+        [JsonProperty("zipCode")]
+        public string ZipCode { get; set; }
+
+        [JsonProperty("address")]
+        public string Address { get; set; }
+    }
+
+    public class VenueMetadata
+    {
+        [JsonProperty("externalDataProvider")]
+        public string ExternalDataProvider { get; set; }
+
+        [JsonProperty("externalDataProviderId")]
+        public string ExternalDataProviderId { get; set; }
+    }
+}
+]]>
+		</QAction>
+		<QAction id="3" name="Trigger Script" encoding="csharp" triggers="18" dllImport="skyline.dataminer.utils.protocol.extension\1.0.0.4\lib\net462\Skyline.DataMiner.Utils.Protocol.Extension.dll;[ProtocolName].[ProtocolVersion].QAction.1.dll">
+			<![CDATA[using System;
+using System.Collections.Generic;
+using QActionsShared;
+using Skyline.DataMiner.Scripting;
+using Skyline.DataMiner.Utils.Protocol.Extension;
+using Parameter = Skyline.DataMiner.Scripting.Parameter;
+
+/// <summary>
+/// DataMiner QAction Class.
+/// </summary>
+public static class QAction
+{
+    /// <summary>
+    /// The QAction entry point.
+    /// </summary>
+    /// <param name="protocol">Link with SLProtocol process.</param>
+    public static void Run(SLProtocolExt protocol)
+    {
+        var liveProductionsColumns =
+            protocol.GetColumns(
+                Parameter.Liveproductionstable.tablePid,
+                new uint[]
+                {
+                    Parameter.Liveproductionstable.Idx.liveproductionstableuuid_3001,
+                    Parameter.Liveproductionstable.Idx.liveproductionstableproductionend_3005,
+                    Parameter.Liveproductionstable.Idx.liveproductionstablescriptstarttime_3016,
+                });
+        var uuids = (object[])liveProductionsColumns[0];
+        var productionEnds = (object[])liveProductionsColumns[1];
+        var scriptStartTimes = (object[])liveProductionsColumns[2];
+        var finishedLiveProductions = new List<string>();
+
+        for (int i = 0; i < uuids.Length; i++)
+        {
+            if (productionEnds[i] == null || !double.TryParse(Convert.ToString(productionEnds[i]), out double productionEnd))
+                continue;
+
+            var productionEndDate = DateTime.FromOADate(productionEnd);
+
+            bool finishedLiveProduction = productionEndDate <= DateTime.Now && Math.Abs((double)scriptStartTimes[i] - Convert.ToDouble(Helper.ExceptionValue)) < Helper.Epsilon;
+
+            if (!finishedLiveProduction)
+            {
+                continue;
+            }
+
+            finishedLiveProductions.Add((string)uuids[i]);
+        }
+
+        if (finishedLiveProductions.Count>0)
+        {
+            Helper.CallLiveProductionScript(protocol, finishedLiveProductions, "Ended");
+        }
+    }
+}
+]]>
+		</QAction>
+	</QActions>
+
+	<Groups>
+		<Group id="1">
+			<Name>InitializeSlowPolling</Name>
+			<Description>Initialize Slow Polling</Description>
+			<Type>poll action</Type>
+			<Content>
+				<Action>3</Action>
+				<Action>4</Action>
+			</Content>
+		</Group>
+		<Group id="2">
+			<Name>RequestClubsData</Name>
+			<Description>Request Clubs Data</Description>
+			<Type>poll</Type>
+			<Content>
+				<Session>1</Session>
+			</Content>
+		</Group>
+		<Group id="3">
+			<Name>RequestVenuesData</Name>
+			<Description>Request Venues Data</Description>
+			<Type>poll</Type>
+			<Content>
+				<Session>2</Session>
+			</Content>
+		</Group>
+		<Group id="4">
+			<Name>InitializeLiveProductionsPolling</Name>
+			<Description>Initialize Live Productions Polling</Description>
+			<Type>poll action</Type>
+			<Content>
+				<Action>5</Action>
+			</Content>
+		</Group>
+		<Group id="5">
+			<Name>RequestLiveProductionsData</Name>
+			<Description>Request Live Productions Data</Description>
+			<Type>poll</Type>
+			<Content>
+				<Session>3</Session>
+			</Content>
+		</Group>
+	</Groups>
+
+	<Triggers>
+		<Trigger id="1">
+			<Name>Request Venues Data</Name>
+			<Type>action</Type>
+			<Content>
+				<Id>1</Id>
+			</Content>
+		</Trigger>
+		<Trigger id="2">
+			<Name>Request Clubs Data</Name>
+			<Type>action</Type>
+			<Content>
+				<Id>2</Id>
+			</Content>
+		</Trigger>
+		<Trigger id="3">
+			<Name>Trigger Polling Api Key</Name>
+			<On id="9">parameter</On>
+			<Time>change</Time>
+			<Type>action</Type>
+			<Content>
+				<Id>3</Id>
+				<Id>4</Id>
+				<Id>5</Id>
+			</Content>
+		</Trigger>
+		<Trigger id="4">
+			<Name>Request Live Productions Data</Name>
+			<Type>action</Type>
+			<Content>
+				<Id>6</Id>
+			</Content>
+		</Trigger>
+		<Trigger id="5">
+			<Name>Trigger Polling After Change After Days</Name>
+			<On id="14">parameter</On>
+			<Time>change</Time>
+			<Type>action</Type>
+			<Content>
+				<Id>5</Id>
+			</Content>
+		</Trigger>
+		<Trigger id="6">
+			<Name>Trigger Polling After Change Before Days</Name>
+			<On id="15">parameter</On>
+			<Time>change</Time>
+			<Type>action</Type>
+			<Content>
+				<Id>5</Id>
+			</Content>
+		</Trigger>
+		<Trigger id="7">
+			<Name>Trigger Script</Name>
+			<Type>action</Type>
+			<Content>
+				<Id>7</Id>
+			</Content>
+		</Trigger>
+	</Triggers>
+
+	<Actions>
+		<Action id="1">
+			<Name>Request Venues Data</Name>
+			<On id="3">group</On>
+			<Type>execute next</Type>
+		</Action>
+		<Action id="2">
+			<Name>Request Clubs Data</Name>
+			<On id="2">group</On>
+			<Type>execute next</Type>
+		</Action>
+		<Action id="3">
+			<Name>Trigger Venues Polling</Name>
+			<On id="1">parameter</On>
+			<Type>run actions</Type>
+		</Action>
+		<Action id="4">
+			<Name>Trigger Clubs Polling</Name>
+			<On id="2">parameter</On>
+			<Type>run actions</Type>
+		</Action>
+		<Action id="5">
+			<Name>Trigger Live Productions Polling</Name>
+			<On id="13">parameter</On>
+			<Type>run actions</Type>
+		</Action>
+		<Action id="6">
+			<Name>Request Live Productions Data</Name>
+			<On id="5">group</On>
+			<Type>execute next</Type>
+		</Action>
+		<Action id="7">
+			<Name>Trigger Script</Name>
+			<On id="18">parameter</On>
+			<Type>run actions</Type>
+		</Action>
+	</Actions>
+
+	<Timers>
+		<Timer id="2">
+			<Name>Medium Timer (1h)</Name>
+			<Time initial="true">3600000</Time>
+			<Interval>75</Interval>
+			<Content>
+				<Group>4</Group>
+			</Content>
+		</Timer>
+		<Timer id="3">
+			<Name>Slow Timer (24h)</Name>
+			<Time initial="true">86400000</Time>
+			<Interval>75</Interval>
+			<Content>
+				<Group>1</Group>
+			</Content>
+		</Timer>
+	</Timers>
+
+	<PortSettings name="HTTP Connection">
+		<BusAddress>
+			<Disabled>true</Disabled>
+		</BusAddress>
+		<IPport>
+			<DefaultValue>443</DefaultValue>
+		</IPport>
+		<Retries>
+			<DefaultValue>3</DefaultValue>
+			<Disabled>true</Disabled>
+		</Retries>
+		<TimeoutTime>
+			<DefaultValue>30000</DefaultValue>
+		</TimeoutTime>
+	</PortSettings>
+
+	<VersionHistory>
+		<Branches>
+			<Branch id="1">
+				<Comment>Main Branch</Comment>
+				<SystemVersions>
+					<SystemVersion id="0">
+						<MajorVersions>
+							<MajorVersion id="0">
+								<MinorVersions>
+									<MinorVersion id="1">
+										<Date>2025-09-10</Date>
+										<Provider>
+											<Author>DBR</Author>
+											<Company>Skyline Communications</Company>
+										</Provider>
+										<Changes>
+											<NewFeature>Initial version</NewFeature>
+										</Changes>
+										<References>
+											<TaskId>278820</TaskId>
+										</References>
+									</MinorVersion>
+									<MinorVersion id="2" basedOn="1.0.0.1">
+										<Date>2026-02-19</Date>
+										<Provider>
+											<Author>MFA</Author>
+											<Company>Skyline Communications</Company>
+										</Provider>
+										<Changes>
+											<NewFeature>Added ProductionID, Source, Processing and Taker fields to the Live Productions table.</NewFeature>
+										</Changes>
+										<References>
+											<TaskId>291448</TaskId>
+										</References>
+									</MinorVersion>
+								</MinorVersions>
+							</MajorVersion>
+						</MajorVersions>
+					</SystemVersion>
+				</SystemVersions>
+			</Branch>
+		</Branches>
+	</VersionHistory>
+
+</Protocol>

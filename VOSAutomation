@@ -1,0 +1,368 @@
+namespace VOSAutomation
+{
+	using System;
+	using System.Collections.Generic;
+	using System.Globalization;
+	using System.Linq;
+	using System.Threading;
+	using Skyline.DataMiner.Automation;
+
+	/// <summary>
+	/// Represents a DataMiner Automation script.
+	/// </summary>
+	public class Script
+	{
+		private const int VosDummyId = 2;
+		private const int LiveProductionsTablePid = 3000;
+		private const int LiveProductionStartPid = 3003;
+		private const int LiveProductionEndPid = 3005;
+		private const int LiveProductionPlayoutChannelPid = 3007;
+		private const int VosCloudSourcesTablePid = 15600;
+		private const int VosCloudSourcesStateReadPid = 15603;
+		private const int VosCloudSourcesStateWritePid = 15653;
+		private const int VosCloudSourcesDisplayKeyPid = 15699;
+		private const string StateOffline = "OFFLINE";
+		private const string StateRunning = "RUNNING";
+		private const string MonitorPrefix = "mon-";
+		private static readonly string[] LiveProductionManagerProtocolNames = { "DYN Live Production Manager", "DYN Live Productions Manager" };
+
+		/// <summary>
+		/// The script entry point.
+		/// </summary>
+		/// <param name="engine">Link with SLAutomation process.</param>
+		public void Run(IEngine engine)
+		{
+			try
+			{
+				RunSafe(engine);
+			}
+			catch (ScriptAbortException)
+			{
+				// Catch normal abort exceptions (engine.ExitFail or engine.ExitSuccess)
+				throw;
+			}
+			catch (ScriptForceAbortException)
+			{
+				// Catch forced abort exceptions, caused via external maintenance messages.
+				throw;
+			}
+			catch (ScriptTimeoutException)
+			{
+				// Catch timeout exceptions for when a script has been running for too long.
+				throw;
+			}
+			catch (InteractiveUserDetachedException)
+			{
+				// Catch a user detaching from the interactive script by closing the window.
+				// Only applicable for interactive scripts, can be removed for non-interactive scripts.
+				throw;
+			}
+			catch (Exception e)
+			{
+				engine.ExitFail("Run|Something went wrong: " + e);
+			}
+		}
+
+		private static void RunSafe(IEngine engine)
+		{
+			Element liveProductionManager = GetLiveProductionManagerElement(engine);
+			ScriptDummy vosDummy = GetVosDummyElement(engine);
+
+			var desiredStateByMonitorToken = BuildDesiredStates(engine, liveProductionManager, DateTime.Now);
+			if (desiredStateByMonitorToken.Count == 0)
+			{
+				engine.GenerateInformation("RunSafe|No VOS actions required for current execution window.");
+				engine.ExitSuccess("VOSAutomation|No VOS actions required.");
+			}
+
+			var result = ApplyDesiredStates(engine, vosDummy, desiredStateByMonitorToken);
+			string summary = String.Format(
+				CultureInfo.InvariantCulture,
+				"VOSAutomation|Applied {0} state changes (RUNNING: {1}, OFFLINE: {2}), {3} delayed confirmations, {4} failures.",
+				result.TotalApplied,
+				result.Started,
+				result.Stopped,
+				result.DelayedConfirmationCount,
+				result.FailedCount);
+			engine.GenerateInformation(summary);
+			engine.ExitSuccess(summary);
+		}
+
+		private static ScriptDummy GetVosDummyElement(IEngine engine)
+		{
+			ScriptDummy vosDummy = engine.GetDummy(VosDummyId);
+			if (vosDummy == null)
+			{
+				throw new InvalidOperationException("RunSafe|VOS element dummy (id=2) is not configured.");
+			}
+
+			if (!vosDummy.IsActive)
+			{
+				throw new InvalidOperationException("RunSafe|Configured VOS dummy element is not active.");
+			}
+
+			return vosDummy;
+		}
+
+		private static Element GetLiveProductionManagerElement(IEngine engine)
+		{
+			var activeManagers = new List<Element>();
+			foreach (string protocolName in LiveProductionManagerProtocolNames)
+			{
+				Element[] elements = engine.FindElementsByProtocol(protocolName, String.Empty);
+				if (elements == null)
+				{
+					continue;
+				}
+
+				activeManagers.AddRange(elements.Where(x => x != null && x.IsActive));
+			}
+
+			var uniqueManagers = activeManagers
+				.GroupBy(x => String.Format(CultureInfo.InvariantCulture, "{0}/{1}", x.DmaId, x.ElementId))
+				.Select(x => x.First())
+				.ToList();
+
+			if (uniqueManagers.Count == 0)
+			{
+				throw new InvalidOperationException("RunSafe|No active Live Production Manager element found by protocol.");
+			}
+
+			if (uniqueManagers.Count > 1)
+			{
+				throw new InvalidOperationException("RunSafe|Multiple active Live Production Manager elements found. Expected exactly one.");
+			}
+
+			return uniqueManagers[0];
+		}
+
+		private static Dictionary<string, string> BuildDesiredStates(IEngine engine, Element liveProductionManager, DateTime now)
+		{
+			var desiredStateByMonitorToken = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			string[] primaryKeys = liveProductionManager.GetTablePrimaryKeys(LiveProductionsTablePid);
+			if (primaryKeys == null)
+			{
+				return desiredStateByMonitorToken;
+			}
+
+			foreach (string primaryKey in primaryKeys)
+			{
+				if (!TryGetDateTime(liveProductionManager.GetParameterByPrimaryKey(LiveProductionStartPid, primaryKey), out DateTime productionStart) ||
+					!TryGetChannelNumber(liveProductionManager.GetParameterByPrimaryKey(LiveProductionPlayoutChannelPid, primaryKey), out int channelNumber))
+				{
+					continue;
+				}
+
+				string monitorToken = String.Format(CultureInfo.InvariantCulture, "mon-ch-hd-{0:00}", channelNumber);
+
+				bool shouldStartNow = now >= productionStart.AddMinutes(-20) && now <= productionStart.AddMinutes(-15);
+				if (shouldStartNow)
+				{
+					desiredStateByMonitorToken[monitorToken] = StateRunning;
+					continue;
+				}
+
+				if (!TryGetDateTime(liveProductionManager.GetParameterByPrimaryKey(LiveProductionEndPid, primaryKey), out DateTime productionEnd))
+				{
+					continue;
+				}
+
+				bool shouldStopNow = now >= productionEnd.AddMinutes(15);
+				if (shouldStopNow && !desiredStateByMonitorToken.ContainsKey(monitorToken))
+				{
+					desiredStateByMonitorToken[monitorToken] = StateOffline;
+				}
+			}
+
+			engine.Log(String.Format(CultureInfo.InvariantCulture, "BuildDesiredStates|Computed {0} desired monitor actions.", desiredStateByMonitorToken.Count));
+			return desiredStateByMonitorToken;
+		}
+
+		private static ApplyResult ApplyDesiredStates(IEngine engine, ScriptDummy vosElement, IReadOnlyDictionary<string, string> desiredStateByMonitorToken)
+		{
+			var result = new ApplyResult();
+			object[] primaryKeys = ToObjectArray(vosElement.GetParameter(VosCloudSourcesTablePid));
+			object[] displayKeys = ToObjectArray(vosElement.GetParameter(VosCloudSourcesDisplayKeyPid));
+			object[] currentStates = ToObjectArray(vosElement.GetParameter(VosCloudSourcesStateReadPid));
+
+			int rowCount = Math.Min(primaryKeys.Length, Math.Min(displayKeys.Length, currentStates.Length));
+			for (int index = 0; index < rowCount; index++)
+			{
+				string primaryKey = Convert.ToString(primaryKeys[index], CultureInfo.InvariantCulture);
+				string displayKey = Convert.ToString(displayKeys[index], CultureInfo.InvariantCulture);
+				string currentState = Convert.ToString(currentStates[index], CultureInfo.InvariantCulture);
+
+				if (String.IsNullOrWhiteSpace(primaryKey) || String.IsNullOrWhiteSpace(displayKey))
+				{
+					continue;
+				}
+
+				if (displayKey.IndexOf(MonitorPrefix, StringComparison.OrdinalIgnoreCase) < 0)
+				{
+					continue;
+				}
+
+				if (!TryResolveDesiredState(displayKey, desiredStateByMonitorToken, out string desiredState))
+				{
+					continue;
+				}
+
+				if (String.Equals(currentState, desiredState, StringComparison.OrdinalIgnoreCase))
+				{
+					continue;
+				}
+
+				try
+				{
+					vosElement.SetParameterByPrimaryKey(VosCloudSourcesStateWritePid, primaryKey, desiredState);
+					bool confirmed = WaitForExpectedState(vosElement, primaryKey, desiredState, TimeSpan.FromSeconds(30), TimeSpan.FromSeconds(2));
+
+					if (!confirmed)
+					{
+						result.DelayedConfirmationCount++;
+						engine.Log(String.Format(CultureInfo.InvariantCulture, "ApplyDesiredStates|State set issued but not confirmed in time for row '{0}' ({1}).", primaryKey, displayKey));
+					}
+
+					if (String.Equals(desiredState, StateRunning, StringComparison.OrdinalIgnoreCase))
+					{
+						result.Started++;
+					}
+					else if (String.Equals(desiredState, StateOffline, StringComparison.OrdinalIgnoreCase))
+					{
+						result.Stopped++;
+					}
+
+					result.TotalApplied++;
+				}
+				catch (Exception ex)
+				{
+					result.FailedCount++;
+					engine.Log(String.Format(CultureInfo.InvariantCulture, "ApplyDesiredStates|Failed to set row '{0}' ({1}) to '{2}': {3}", primaryKey, displayKey, desiredState, ex));
+				}
+			}
+
+			return result;
+		}
+
+		private static bool WaitForExpectedState(ScriptDummy vosElement, string primaryKey, string expectedState, TimeSpan timeout, TimeSpan pollInterval)
+		{
+			DateTime deadline = DateTime.UtcNow.Add(timeout);
+			while (DateTime.UtcNow <= deadline)
+			{
+				string currentState = Convert.ToString(vosElement.GetParameterByPrimaryKey(VosCloudSourcesStateReadPid, primaryKey), CultureInfo.InvariantCulture);
+				if (String.Equals(currentState, expectedState, StringComparison.OrdinalIgnoreCase))
+				{
+					return true;
+				}
+
+				Thread.Sleep(pollInterval);
+			}
+
+			return false;
+		}
+
+		private static bool TryResolveDesiredState(string displayKey, IReadOnlyDictionary<string, string> desiredStateByMonitorToken, out string desiredState)
+		{
+			foreach (KeyValuePair<string, string> desiredStateEntry in desiredStateByMonitorToken)
+			{
+				if (displayKey.IndexOf(desiredStateEntry.Key, StringComparison.OrdinalIgnoreCase) >= 0)
+				{
+					desiredState = desiredStateEntry.Value;
+					return true;
+				}
+			}
+
+			desiredState = String.Empty;
+			return false;
+		}
+
+		private static bool TryGetDateTime(object rawValue, out DateTime value)
+		{
+			if (rawValue == null)
+			{
+				value = default(DateTime);
+				return false;
+			}
+
+			if (rawValue is DateTime dateTime)
+			{
+				value = dateTime;
+				return true;
+			}
+
+			string text = Convert.ToString(rawValue, CultureInfo.InvariantCulture);
+			if (String.IsNullOrWhiteSpace(text) || text == "-1")
+			{
+				value = default(DateTime);
+				return false;
+			}
+
+			if (Double.TryParse(text, NumberStyles.Any, CultureInfo.InvariantCulture, out double oaDateValue))
+			{
+				value = DateTime.FromOADate(oaDateValue);
+				return true;
+			}
+
+			if (DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out DateTime parsedDateTime))
+			{
+				value = parsedDateTime;
+				return true;
+			}
+
+			value = default(DateTime);
+			return false;
+		}
+
+		private static bool TryGetChannelNumber(object rawValue, out int channelNumber)
+		{
+			string text = Convert.ToString(rawValue, CultureInfo.InvariantCulture);
+			if (String.IsNullOrWhiteSpace(text) || text == "-1")
+			{
+				channelNumber = 0;
+				return false;
+			}
+
+			if (Int32.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out channelNumber))
+			{
+				return true;
+			}
+
+			if (Double.TryParse(text, NumberStyles.Any, CultureInfo.InvariantCulture, out double channelDouble))
+			{
+				channelNumber = Convert.ToInt32(channelDouble, CultureInfo.InvariantCulture);
+				return true;
+			}
+
+			channelNumber = 0;
+			return false;
+		}
+
+		private static object[] ToObjectArray(object rawValue)
+		{
+			if (rawValue is object[] values)
+			{
+				return values;
+			}
+
+			if (rawValue == null)
+			{
+				return new object[0];
+			}
+
+			return new[] { rawValue };
+		}
+
+		private sealed class ApplyResult
+		{
+			public int TotalApplied { get; set; }
+
+			public int Started { get; set; }
+
+			public int Stopped { get; set; }
+
+			public int DelayedConfirmationCount { get; set; }
+
+			public int FailedCount { get; set; }
+		}
+	}
+}
