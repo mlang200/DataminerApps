@@ -12,7 +12,6 @@ namespace VOSAutomation
 	/// </summary>
 	public class Script
 	{
-		private const int VosDummyId = 2;
 		private const int LiveProductionsTablePid = 3000;
 		private const int LiveProductionStartPid = 3003;
 		private const int LiveProductionEndPid = 3005;
@@ -25,6 +24,7 @@ namespace VOSAutomation
 		private const string StateRunning = "RUNNING";
 		private const string MonitorPrefix = "mon-";
 		private static readonly string[] LiveProductionManagerProtocolNames = { "DYN Live Production Manager", "DYN Live Productions Manager" };
+		private static readonly string[] VosProtocolNames = { "Harmonic VOS" };
 
 		/// <summary>
 		/// The script entry point.
@@ -38,23 +38,18 @@ namespace VOSAutomation
 			}
 			catch (ScriptAbortException)
 			{
-				// Catch normal abort exceptions (engine.ExitFail or engine.ExitSuccess)
 				throw;
 			}
 			catch (ScriptForceAbortException)
 			{
-				// Catch forced abort exceptions, caused via external maintenance messages.
 				throw;
 			}
 			catch (ScriptTimeoutException)
 			{
-				// Catch timeout exceptions for when a script has been running for too long.
 				throw;
 			}
 			catch (InteractiveUserDetachedException)
 			{
-				// Catch a user detaching from the interactive script by closing the window.
-				// Only applicable for interactive scripts, can be removed for non-interactive scripts.
 				throw;
 			}
 			catch (Exception e)
@@ -66,42 +61,69 @@ namespace VOSAutomation
 		private static void RunSafe(IEngine engine)
 		{
 			Element liveProductionManager = GetLiveProductionManagerElement(engine);
-			ScriptDummy vosDummy = GetVosDummyElement(engine);
+			List<Element> vosElements = GetAllVosElements(engine);
+
+			if (vosElements.Count == 0)
+			{
+				engine.ExitFail("RunSafe|No active VOS monitoring elements found.");
+				return;
+			}
+
+			engine.GenerateInformation(String.Format(CultureInfo.InvariantCulture, "RunSafe|Found {0} active VOS monitoring element(s).", vosElements.Count));
 
 			var desiredStateByMonitorToken = BuildDesiredStates(engine, liveProductionManager, DateTime.Now);
 			if (desiredStateByMonitorToken.Count == 0)
 			{
 				engine.GenerateInformation("RunSafe|No VOS actions required for current execution window.");
 				engine.ExitSuccess("VOSAutomation|No VOS actions required.");
+				return;
 			}
 
-			var result = ApplyDesiredStates(engine, vosDummy, desiredStateByMonitorToken);
+			var totalResult = new ApplyResult();
+
+			foreach (Element vosElement in vosElements)
+			{
+				engine.Log(String.Format(CultureInfo.InvariantCulture, "RunSafe|Processing VOS element '{0}' ({1}/{2}).", vosElement.ElementName, vosElement.DmaId, vosElement.ElementId));
+				var result = ApplyDesiredStates(engine, vosElement, desiredStateByMonitorToken);
+				totalResult.TotalApplied += result.TotalApplied;
+				totalResult.Started += result.Started;
+				totalResult.Stopped += result.Stopped;
+				totalResult.DelayedConfirmationCount += result.DelayedConfirmationCount;
+				totalResult.FailedCount += result.FailedCount;
+			}
+
 			string summary = String.Format(
 				CultureInfo.InvariantCulture,
-				"VOSAutomation|Applied {0} state changes (RUNNING: {1}, OFFLINE: {2}), {3} delayed confirmations, {4} failures.",
-				result.TotalApplied,
-				result.Started,
-				result.Stopped,
-				result.DelayedConfirmationCount,
-				result.FailedCount);
+				"VOSAutomation|Processed {0} VOS element(s). Applied {1} state changes (RUNNING: {2}, OFFLINE: {3}), {4} delayed confirmations, {5} failures.",
+				vosElements.Count,
+				totalResult.TotalApplied,
+				totalResult.Started,
+				totalResult.Stopped,
+				totalResult.DelayedConfirmationCount,
+				totalResult.FailedCount);
 			engine.GenerateInformation(summary);
 			engine.ExitSuccess(summary);
 		}
 
-		private static ScriptDummy GetVosDummyElement(IEngine engine)
+		private static List<Element> GetAllVosElements(IEngine engine)
 		{
-			ScriptDummy vosDummy = engine.GetDummy(VosDummyId);
-			if (vosDummy == null)
+			var activeVosElements = new List<Element>();
+			foreach (string protocolName in VosProtocolNames)
 			{
-				throw new InvalidOperationException("RunSafe|VOS element dummy (id=2) is not configured.");
+				Element[] elements = engine.FindElementsByProtocol(protocolName, String.Empty);
+				if (elements == null)
+				{
+					continue;
+				}
+
+				activeVosElements.AddRange(elements.Where(x => x != null && x.IsActive));
 			}
 
-			if (!vosDummy.IsActive)
-			{
-				throw new InvalidOperationException("RunSafe|Configured VOS dummy element is not active.");
-			}
-
-			return vosDummy;
+			// Deduplicate by DmaId/ElementId
+			return activeVosElements
+				.GroupBy(x => String.Format(CultureInfo.InvariantCulture, "{0}/{1}", x.DmaId, x.ElementId))
+				.Select(x => x.First())
+				.ToList();
 		}
 
 		private static Element GetLiveProductionManagerElement(IEngine engine)
@@ -178,21 +200,22 @@ namespace VOSAutomation
 			return desiredStateByMonitorToken;
 		}
 
-		private static ApplyResult ApplyDesiredStates(IEngine engine, ScriptDummy vosElement, IReadOnlyDictionary<string, string> desiredStateByMonitorToken)
+		private static ApplyResult ApplyDesiredStates(IEngine engine, Element vosElement, IReadOnlyDictionary<string, string> desiredStateByMonitorToken)
 		{
 			var result = new ApplyResult();
-			object[] primaryKeys = ToObjectArray(vosElement.GetParameter(VosCloudSourcesTablePid));
-			object[] displayKeys = ToObjectArray(vosElement.GetParameter(VosCloudSourcesDisplayKeyPid));
-			object[] currentStates = ToObjectArray(vosElement.GetParameter(VosCloudSourcesStateReadPid));
-
-			int rowCount = Math.Min(primaryKeys.Length, Math.Min(displayKeys.Length, currentStates.Length));
-			for (int index = 0; index < rowCount; index++)
+			string[] primaryKeys = vosElement.GetTablePrimaryKeys(VosCloudSourcesTablePid);
+			if (primaryKeys == null || primaryKeys.Length == 0)
 			{
-				string primaryKey = Convert.ToString(primaryKeys[index], CultureInfo.InvariantCulture);
-				string displayKey = Convert.ToString(displayKeys[index], CultureInfo.InvariantCulture);
-				string currentState = Convert.ToString(currentStates[index], CultureInfo.InvariantCulture);
+				engine.Log(String.Format(CultureInfo.InvariantCulture, "ApplyDesiredStates|No rows in Cloud Sources table for element '{0}'.", vosElement.ElementName));
+				return result;
+			}
 
-				if (String.IsNullOrWhiteSpace(primaryKey) || String.IsNullOrWhiteSpace(displayKey))
+			foreach (string primaryKey in primaryKeys)
+			{
+				string displayKey = Convert.ToString(vosElement.GetParameterByPrimaryKey(VosCloudSourcesDisplayKeyPid, primaryKey), CultureInfo.InvariantCulture);
+				string currentState = Convert.ToString(vosElement.GetParameterByPrimaryKey(VosCloudSourcesStateReadPid, primaryKey), CultureInfo.InvariantCulture);
+
+				if (String.IsNullOrWhiteSpace(displayKey))
 				{
 					continue;
 				}
@@ -220,7 +243,7 @@ namespace VOSAutomation
 					if (!confirmed)
 					{
 						result.DelayedConfirmationCount++;
-						engine.Log(String.Format(CultureInfo.InvariantCulture, "ApplyDesiredStates|State set issued but not confirmed in time for row '{0}' ({1}).", primaryKey, displayKey));
+						engine.Log(String.Format(CultureInfo.InvariantCulture, "ApplyDesiredStates|State set issued but not confirmed in time for row '{0}' ({1}) on element '{2}'.", primaryKey, displayKey, vosElement.ElementName));
 					}
 
 					if (String.Equals(desiredState, StateRunning, StringComparison.OrdinalIgnoreCase))
@@ -237,14 +260,14 @@ namespace VOSAutomation
 				catch (Exception ex)
 				{
 					result.FailedCount++;
-					engine.Log(String.Format(CultureInfo.InvariantCulture, "ApplyDesiredStates|Failed to set row '{0}' ({1}) to '{2}': {3}", primaryKey, displayKey, desiredState, ex));
+					engine.Log(String.Format(CultureInfo.InvariantCulture, "ApplyDesiredStates|Failed to set row '{0}' ({1}) to '{2}' on element '{3}': {4}", primaryKey, displayKey, desiredState, vosElement.ElementName, ex));
 				}
 			}
 
 			return result;
 		}
 
-		private static bool WaitForExpectedState(ScriptDummy vosElement, string primaryKey, string expectedState, TimeSpan timeout, TimeSpan pollInterval)
+		private static bool WaitForExpectedState(Element vosElement, string primaryKey, string expectedState, TimeSpan timeout, TimeSpan pollInterval)
 		{
 			DateTime deadline = DateTime.UtcNow.Add(timeout);
 			while (DateTime.UtcNow <= deadline)
@@ -335,21 +358,6 @@ namespace VOSAutomation
 
 			channelNumber = 0;
 			return false;
-		}
-
-		private static object[] ToObjectArray(object rawValue)
-		{
-			if (rawValue is object[] values)
-			{
-				return values;
-			}
-
-			if (rawValue == null)
-			{
-				return new object[0];
-			}
-
-			return new[] { rawValue };
 		}
 
 		private sealed class ApplyResult
