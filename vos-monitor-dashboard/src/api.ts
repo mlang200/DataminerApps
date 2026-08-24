@@ -21,6 +21,19 @@ export async function jsonPost<T = unknown>(method: string, body: Record<string,
     redirectToAuth();
     return null;
   }
+
+  // Guard: ensure response is JSON before parsing
+  const contentType = r.headers.get('content-type') || '';
+  if (!contentType.includes('application/json') && !contentType.includes('text/json')) {
+    console.error(`[API] ${method} returned non-JSON response (${r.status}):`, contentType);
+    if (r.status === 404) {
+      throw new Error(`API-Endpunkt nicht gefunden: ${method}. Prüfen Sie, ob die DataMiner Web API erreichbar ist.`);
+    }
+    // Non-JSON response typically means we hit a login/error page
+    redirectToAuth();
+    return null;
+  }
+
   const json = await r.json();
   if (r.status === 500 && json?.ExceptionType?.includes('NoConnectionWebApiException')) {
     redirectToAuth();
