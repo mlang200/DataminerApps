@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import { bootstrapSession, signOut } from './api';
-import { fetchDashboardData, type DashboardData, type MonitorInstance, type LiveProduction } from './dataService';
+import { useEffect, useState, useCallback } from 'react';
+import { bootstrapSession, signOut, getAuthUrl } from './api';
+import { fetchDashboardData, type DashboardData } from './dataService';
 import { Header } from './components/Header';
-import { MonitorCard } from './components/MonitorCard';
+import { MonitorTable } from './components/MonitorTable';
 import { ThemeProvider, useTheme } from './ThemeContext';
 
 function AppContent() {
@@ -24,51 +24,33 @@ function AppContent() {
         setConnection(conn);
       } else {
         setLoading(false);
-        setError('Keine gültige Session. Bitte neu einloggen.');
+        setError('NO_SESSION');
       }
     });
   }, []);
 
   // Fetch data
-  useEffect(() => {
+  const loadData = useCallback(async () => {
     if (!connection) return;
-    let cancelled = false;
-
-    async function load() {
-      try {
-        setLoading(true);
-        const result = await fetchDashboardData(connection!);
-        if (!cancelled) {
-          setData(result);
-          setLastRefresh(new Date());
-          setError(null);
-        }
-      } catch (e) {
-        if (!cancelled) {
-          setError(e instanceof Error ? e.message : 'Fehler beim Laden der Daten');
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
+    try {
+      setLoading(true);
+      const result = await fetchDashboardData(connection);
+      setData(result);
+      setLastRefresh(new Date());
+      setError(null);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Fehler beim Laden der Daten');
+    } finally {
+      setLoading(false);
     }
-
-    load();
-    const interval = setInterval(load, 60_000); // Refresh every 60s
-
-    return () => {
-      cancelled = true;
-      clearInterval(interval);
-    };
   }, [connection]);
 
-  // Match monitors to productions by channel number
-  function getLinkedProduction(monitor: MonitorInstance): LiveProduction | undefined {
-    if (!data || monitor.channelNumber === null) return undefined;
-    return data.productions.find(p => {
-      const ch = parseInt(p.playoutChannel, 10);
-      return !isNaN(ch) && ch === monitor.channelNumber;
-    });
-  }
+  useEffect(() => {
+    if (!connection) return;
+    loadData();
+    const interval = setInterval(loadData, 60_000);
+    return () => clearInterval(interval);
+  }, [connection, loadData]);
 
   if (loading && !data) {
     return (
@@ -86,13 +68,21 @@ function AppContent() {
       <div className="app">
         <Header onSignOut={signOut} />
         <main className="main">
-          <div className="error-message">{error}</div>
+          {error === 'NO_SESSION' ? (
+            <div className="error-message">
+              <p>Keine gültige Session gefunden.</p>
+              <p><a href={getAuthUrl()} style={{ color: '#4a9eff', textDecoration: 'underline' }}>Hier klicken zum Einloggen</a></p>
+            </div>
+          ) : (
+            <div className="error-message">{error}</div>
+          )}
         </main>
       </div>
     );
   }
 
   const monitors = data?.monitors ?? [];
+  const productions = data?.productions ?? [];
   const runningCount = monitors.filter(m => m.state.toUpperCase() === 'RUNNING').length;
   const offlineCount = monitors.filter(m => m.state.toUpperCase() === 'OFFLINE').length;
   const otherCount = monitors.length - runningCount - offlineCount;
@@ -129,18 +119,15 @@ function AppContent() {
           )}
         </section>
 
-        {/* Monitor cards */}
-        <section className="monitors-grid">
-          {monitors.map(monitor => (
-            <MonitorCard
-              key={monitor.pipeId}
-              monitor={monitor}
-              linkedProduction={getLinkedProduction(monitor)}
-            />
-          ))}
-          {monitors.length === 0 && (
-            <div className="no-data">Keine VOS Monitor-Instanzen gefunden.</div>
-          )}
+        {/* Monitor table */}
+        <section className="monitors-section">
+          <MonitorTable
+            monitors={monitors}
+            productions={productions}
+            vosElement={data?.vosElement ?? null}
+            connection={connection!}
+            onRefresh={loadData}
+          />
         </section>
       </main>
     </div>

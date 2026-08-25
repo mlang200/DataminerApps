@@ -1,14 +1,14 @@
 /* --- Fonts --- */
 @font-face {
   font-family: 'Inter';
-  src: url('./fonts/InterVariable.woff2') format('woff2');
+  src: url('../fonts/InterVariable.woff2') format('woff2');
   font-weight: 100 900;
   font-display: swap;
 }
 
 @font-face {
   font-family: 'DataMinerIcons';
-  src: url('./fonts/DataMinerIcons.woff2') format('woff2');
+  src: url('../fonts/DataMinerIcons.woff2') format('woff2');
   font-display: swap;
 }
 
@@ -264,181 +264,270 @@ body {
   color: var(--color10);
 }
 
-/* --- Monitor Grid --- */
-.monitors-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 12px;
-}
-
-/* --- Monitor Card --- */
-.monitor-card {
+/* --- Monitor Table --- */
+.monitors-section {
   background: var(--color1);
   border: 1px solid var(--color5);
   border-radius: 8px;
   overflow: hidden;
-  transition: border-color 0.15s;
 }
 
-.monitor-card:hover {
-  border-color: var(--color7);
+.monitor-table-wrapper {
+  overflow-x: auto;
 }
 
-.monitor-card.state-running {
-  border-left: 3px solid var(--success);
+.monitor-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 18px;
 }
 
-.monitor-card.state-offline {
-  border-left: 3px solid var(--color8);
+.monitor-table thead {
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 
-.monitor-card.state-other {
-  border-left: 3px solid var(--minor);
-}
-
-.card-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--color4);
-}
-
-.card-status-indicator {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.state-running .card-status-indicator {
-  background: var(--success);
-  box-shadow: 0 0 6px var(--success);
-}
-
-.state-offline .card-status-indicator {
-  background: var(--color8);
-}
-
-.state-other .card-status-indicator {
-  background: var(--minor);
-}
-
-.card-title-group {
-  flex: 1;
-  min-width: 0;
-}
-
-.card-name {
-  font-size: 14px;
-  font-weight: 600;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.card-channel {
-  font-size: 11px;
-  color: var(--color10);
-  font-weight: 500;
-}
-
-.card-state-badge {
+.monitor-table th {
+  padding: 10px 12px;
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
-  padding: 2px 8px;
-  border-radius: 10px;
-  flex-shrink: 0;
+  letter-spacing: 0.4px;
+  color: var(--color10);
+  background: var(--color2);
+  border-bottom: 1px solid var(--color5);
+  text-align: left;
+  white-space: nowrap;
 }
 
-.card-state-badge.state-running {
+.monitor-table td {
+  padding: 0 12px;
+  height: 48px;
+  vertical-align: middle;
+  border-bottom: 1px solid var(--color4);
+  color: var(--color12);
+}
+
+.monitor-row {
+  cursor: pointer;
+  transition: background 0.12s;
+}
+
+.monitor-row:hover {
+  background: var(--color2);
+}
+
+.monitor-row:last-child td {
+  border-bottom: none;
+}
+
+/* Status column */
+.col-status {
+  width: 110px;
+  white-space: nowrap;
+}
+
+.row-status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.state-running .row-status-dot {
+  background: var(--success);
+  box-shadow: 0 0 5px var(--success);
+}
+
+.state-offline .row-status-dot {
+  background: var(--color8);
+}
+
+.state-other .row-status-dot {
+  background: var(--minor);
+}
+
+.row-state-badge {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  vertical-align: middle;
+}
+
+.row-state-badge.state-running {
   background: rgba(36, 161, 72, 0.12);
   color: var(--success);
 }
 
-.card-state-badge.state-offline {
+.row-state-badge.state-offline {
   background: var(--color4);
   color: var(--color9);
 }
 
-.card-state-badge.state-other {
+.row-state-badge.state-other {
   background: rgba(241, 194, 27, 0.12);
   color: var(--minor);
 }
 
-/* --- Card Details --- */
-.card-details {
-  padding: 10px 16px;
+/* Offline row styling */
+.monitor-row.state-offline td {
+  color: var(--color9);
 }
 
-.detail-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 3px 0;
-}
-
-.detail-label {
-  font-size: 12px;
+.monitor-row.state-offline .col-name .cell-ellipsis {
   color: var(--color10);
+}
+
+/* Name column */
+.col-name {
+  min-width: 160px;
+  max-width: 220px;
   font-weight: 500;
 }
 
-.detail-value {
-  font-size: 12px;
-  color: var(--color12);
-  text-align: right;
-  max-width: 60%;
+.cell-ellipsis {
+  display: block;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* Channel column */
+.col-channel {
+  width: 70px;
+  font-weight: 500;
   white-space: nowrap;
 }
 
-/* --- Production Section --- */
-.card-production {
-  margin: 0 12px 12px;
-  padding: 10px 12px;
-  background: var(--color2);
-  border: 1px solid var(--color4);
-  border-radius: 6px;
+/* Platform column */
+.col-platform {
+  width: 80px;
+  white-space: nowrap;
 }
 
-.production-header {
+/* Region column */
+.col-region {
+  min-width: 100px;
+  max-width: 140px;
+}
+
+/* Protocol column */
+.col-protocol {
+  width: 75px;
+  white-space: nowrap;
+}
+
+/* Streams column */
+.col-streams {
+  width: 65px;
+  text-align: center;
+}
+
+.monitor-table th.col-streams {
+  text-align: center;
+}
+
+/* Production column */
+.col-production {
+  min-width: 160px;
+  max-width: 240px;
+}
+
+.production-info {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
+  flex-direction: column;
+  gap: 1px;
+  padding: 4px 0;
 }
 
-.production-icon {
-  font-size: 16px;
+.production-title-cell {
+  font-size: 12px;
+  font-weight: 500;
   color: var(--palette-color4);
-}
-
-.production-title {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--color12);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  max-width: 200px;
 }
 
-.production-details .detail-row {
-  padding: 2px 0;
+.production-meta {
+  font-size: 11px;
+  color: var(--color10);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
 }
 
-/* --- No Production --- */
-.card-no-production {
-  padding: 8px 16px 12px;
+.no-production-tag {
+  color: var(--color9);
+  font-size: 12px;
 }
 
-.no-production-text {
+/* Actions column */
+.col-actions {
+  width: 70px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.monitor-table th.col-actions {
+  text-align: center;
+}
+
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.action-btn:hover {
+  transform: scale(1.1);
+}
+
+.action-btn:active {
+  transform: scale(0.95);
+}
+
+.action-btn .icon {
+  font-size: 18px;
+}
+
+.action-start {
+  background: rgba(36, 161, 72, 0.12);
+  color: var(--success);
+}
+
+.action-start:hover {
+  background: rgba(36, 161, 72, 0.22);
+}
+
+.action-stop {
+  background: rgba(250, 77, 86, 0.1);
+  color: var(--error);
+}
+
+.action-stop:hover {
+  background: rgba(250, 77, 86, 0.2);
+}
+
+.action-loading {
   font-size: 12px;
   color: var(--color9);
-  font-style: italic;
+  font-weight: 500;
 }
 
 /* --- Loading & Error --- */
@@ -458,9 +547,23 @@ body {
 }
 
 /* --- Responsive --- */
-@media (max-width: 600px) {
-  .monitors-grid {
-    grid-template-columns: 1fr;
+@media (max-width: 1100px) {
+  .col-platform,
+  .col-protocol {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .col-region {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .col-streams,
+  .col-production {
+    display: none;
   }
 
   .summary-bar {
@@ -469,5 +572,15 @@ body {
 
   .summary-item {
     padding: 0 10px;
+  }
+
+  .monitor-table th,
+  .monitor-table td {
+    padding: 0 8px;
+  }
+
+  .col-name {
+    min-width: 120px;
+    max-width: 160px;
   }
 }

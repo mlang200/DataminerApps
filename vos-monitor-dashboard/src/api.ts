@@ -1,8 +1,8 @@
 const JSON_API = `${window.location.protocol}//${window.location.host}/API/v1/Json.asmx`;
 
-function redirectToAuth(): void {
+export function getAuthUrl(): string {
   const target = location.pathname + location.search;
-  location.replace('/auth/?url=' + encodeURIComponent(target));
+  return '/auth/?url=' + encodeURIComponent(target);
 }
 
 export function getConnectionFromCookie(): string | null {
@@ -10,56 +10,81 @@ export function getConnectionFromCookie(): string | null {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
-export async function jsonPost<T = unknown>(method: string, body: Record<string, unknown>): Promise<T | null> {
-  const r = await fetch(`${JSON_API}/${method}`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'same-origin',
-    body: JSON.stringify(body),
-  });
-  if (r.status === 401 || r.status === 403) {
-    redirectToAuth();
-    return null;
+/**
+ * Low-level API call. Never redirects. Returns { data, noConnection }.
+ */
+async function apiCall<T = unknown>(method: string, body: Record<string, unknown>): Promise<{ data: T | null; noConnection: boolean }> {
+  let r: Response;
+  try {
+    r = await fetch(`${JSON_API}/${method}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(body),
+    });
+  } catch (e) {
+    console.error(`[API] ${method} network error:`, e);
+    return { data: null, noConnection: false };
   }
 
-  // Guard: ensure response is JSON before parsing
+  if (r.status === 401 || r.status === 403) {
+    console.warn(`[API] ${method} returned ${r.status}`);
+    return { data: null, noConnection: true };
+  }
+
   const contentType = r.headers.get('content-type') || '';
   if (!contentType.includes('application/json') && !contentType.includes('text/json')) {
-    console.error(`[API] ${method} returned non-JSON response (${r.status}):`, contentType);
-    if (r.status === 404) {
-      throw new Error(`API-Endpunkt nicht gefunden: ${method}. Prüfen Sie, ob die DataMiner Web API erreichbar ist.`);
-    }
-    // Non-JSON response typically means we hit a login/error page
-    redirectToAuth();
-    return null;
+    console.error(`[API] ${method} returned non-JSON (${r.status}):`, contentType);
+    return { data: null, noConnection: false };
   }
 
   const json = await r.json();
   if (r.status === 500 && json?.ExceptionType?.includes('NoConnectionWebApiException')) {
-    redirectToAuth();
-    return null;
+    console.warn(`[API] ${method}: NoConnectionWebApiException — need to reconnect`);
+    return { data: null, noConnection: true };
   }
-  return json.d as T;
+  return { data: json.d as T, noConnection: false };
 }
 
-export async function bootstrapSession(): Promise<string | null> {
-  const connection = getConnectionFromCookie();
-  if (connection) {
-    const ok = await jsonPost('IsConnectionAlive', { connection });
-    if (ok !== null) {
-      sessionStorage.removeItem('dm_auth_attempted');
-      return connection;
-    }
+/**
+ * Public API call with automatic re-auth on NoConnectionWebApiException.
+ * If the connection is expired, redirects to the auth page once.
+ */
+export async function jsonPost<T = unknown>(method: string, body: Record<string, unknown>): Promise<T | null> {
+  const result = await apiCall<T>(method, body);
+  if (!result.noConnection) {
+    return result.data;
   }
-  if (!sessionStorage.getItem('dm_auth_attempted')) {
-    sessionStorage.setItem('dm_auth_attempted', '1');
-    redirectToAuth();
+
+  // Connection expired — redirect to auth page to get a fresh connection
+  // Only do this once per session to avoid loops
+  if (!sessionStorage.getItem('dm_reauth_attempted')) {
+    sessionStorage.setItem('dm_reauth_attempted', '1');
+    console.log(`[API] Connection expired on ${method}. Redirecting to auth...`);
+    const target = location.pathname + location.search;
+    location.replace('/auth/?url=' + encodeURIComponent(target));
   }
   return null;
 }
 
+export async function bootstrapSession(): Promise<string | null> {
+  // On DaaS, the auth page sets a DMAConnection cookie with a valid connection ID.
+  // This connection expires after 5 minutes of inactivity.
+  const cookieConnection = getConnectionFromCookie();
+  if (cookieConnection) {
+    console.log('[Auth] Found DMAConnection cookie:', cookieConnection);
+    sessionStorage.setItem('dm_connection', cookieConnection);
+    sessionStorage.removeItem('dm_reauth_attempted');
+    return cookieConnection;
+  }
+
+  // No cookie found — user needs to authenticate
+  console.error('[Auth] No DMAConnection cookie found. User needs to log in.');
+  return null;
+}
+
 export function signOut(): void {
-  sessionStorage.removeItem('dm_auth_attempted');
+  sessionStorage.removeItem('dm_connection');
   const target = location.pathname + location.search;
   location.replace('/auth/logout?url=' + encodeURIComponent(target));
 }
